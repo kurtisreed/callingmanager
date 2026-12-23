@@ -9,8 +9,11 @@
 // Harden and start the session, and load CSRF helpers
 require_once __DIR__ . '/session_bootstrap.php';
 
-// Load configuration
+// Load configuration, and resolve the ward before anything else so a request
+// for an unknown or disabled ward stops here.
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/tenant.php';
+current_tenant();
 
 /**
  * Check if user is authenticated
@@ -19,6 +22,14 @@ require_once __DIR__ . '/config.php';
  */
 function isAuthenticated() {
     if (!isset($_SESSION['authenticated']) || $_SESSION['authenticated'] !== true) {
+        return false;
+    }
+
+    // A session belongs to the ward it was created in. The cookie is already
+    // host-only, so this is a second line of defense against a session being
+    // replayed on another ward's subdomain.
+    if (($_SESSION['ward_slug'] ?? null) !== current_tenant()['slug']) {
+        destroySession();
         return false;
     }
     
@@ -223,13 +234,8 @@ function persistActivityLog($log_entry) {
     }
 
     if ($conn === null) {
-        require_once __DIR__ . '/config.php';
-        $conn = @new mysqli(
-            Config::get('DB_HOST', 'localhost'),
-            Config::get('DB_USERNAME'),
-            Config::get('DB_PASSWORD'),
-            Config::get('DB_NAME')
-        );
+        $ward = current_tenant();
+        $conn = @new mysqli($ward['db_host'], $ward['db_user'], $ward['db_password'], $ward['db_name']);
         if ($conn->connect_error) {
             $conn = null;
             $connectionFailed = true;

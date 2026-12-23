@@ -32,6 +32,17 @@ body {
     margin-right: auto;
 }
 
+.ward-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #CDE2F4;
+}
+
+.ward-name[hidden] {
+    display: none;
+}
+
 /* Logout tab styling - inherits from tablinks but with red color */
 .logout-tab {
     background-color: #d32f2f !important;

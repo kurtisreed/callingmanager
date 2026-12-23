@@ -1,14 +1,16 @@
 <?php
-// Load configuration
+// Load configuration and work out which ward's database this request uses
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/tenant.php';
 
-// Database connection details from environment variables
-$servername = Config::get('DB_HOST', 'localhost');
-$username   = Config::get('DB_USERNAME');
-$password   = Config::get('DB_PASSWORD');
-$dbname     = Config::get('DB_NAME');
+$tenant = current_tenant();
 
-// Validate required environment variables
+$servername = $tenant['db_host'];
+$username   = $tenant['db_user'];
+$password   = $tenant['db_password'];
+$dbname     = $tenant['db_name'];
+
+// Validate required configuration
 if (empty($username) || $password === null || empty($dbname)) {
     http_response_code(500);
     error_log('Database configuration incomplete: Missing required environment variables');

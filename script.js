@@ -6803,6 +6803,14 @@ async function applyFilteredChanges(filteredReconciliation) {
 
 
 
+// Shows which ward this is next to the app name (multi-ward hosting only)
+function showWardName(name) {
+    const el = document.getElementById('ward-name');
+    if (!el) return;
+    el.textContent = name || '';
+    el.hidden = !name;
+}
+
 //script for handling authentication on app startup
 document.addEventListener('DOMContentLoaded', function() {
     const authForm = document.getElementById('auth-form');
@@ -6818,6 +6826,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 csrfToken = data.csrf_token || null;
                 currentUserRole = data.role || null;
                 currentUserDisplayName = data.display_name || null;
+                showWardName(data.ward_name);
 
                 appContent.style.display = 'block';
                 document.getElementById('auth-container').style.display = 'none';
@@ -6857,6 +6866,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 csrfToken = data.csrf_token || null;
                 currentUserRole = data.role || null;
                 currentUserDisplayName = data.display_name || null;
+                showWardName(data.ward_name);
 
                 // Show the application content and hide the auth form
                 appContent.style.display = 'block';

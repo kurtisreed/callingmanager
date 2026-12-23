@@ -19,5 +19,6 @@ echo json_encode([
     'display_name'  => $_SESSION['display_name'] ?? null,
     'role'          => $_SESSION['role'] ?? null,
     'csrf_token'    => csrf_token(),
+    'ward_name'     => current_tenant()['display_name'],
 ]);
 ?>

@@ -93,6 +93,7 @@ if ($user && $user['status'] === 'active' && $passwordValid) {
     $_SESSION['username'] = $user['username'];
     $_SESSION['display_name'] = $user['display_name'];
     $_SESSION['role'] = $user['role'];
+    $_SESSION['ward_slug'] = current_tenant()['slug'];
 
     // Record login time (best-effort, doesn't affect the login outcome)
     $update_stmt = $conn->prepare("UPDATE users SET last_login = NOW() WHERE user_id = ?");
@@ -110,6 +111,7 @@ if ($user && $user['status'] === 'active' && $passwordValid) {
         'csrf_token' => $csrf_token,
         'display_name' => $user['display_name'],
         'role' => $user['role'],
+        'ward_name' => current_tenant()['display_name'],
     ]);
 
 } else {
