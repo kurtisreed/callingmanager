@@ -38,7 +38,7 @@ RedirectMatch 404 /schema(/|$)
 # Block direct HTTP access to PHP files that are includes/utilities only and
 # should never be requested on their own. (Endpoints like get_*.php,
 # update_*.php, index.html, and admin_security.php remain accessible.)
-<FilesMatch "^(config|db_connect|auth_required|tenant|RateLimiter|InputValidator|OutputSanitizer)\.php$">
+<FilesMatch "^(config|db_connect|auth_required|tenant|ward_schema_lib|RateLimiter|InputValidator|OutputSanitizer)\.php$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
