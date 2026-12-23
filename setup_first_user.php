@@ -20,10 +20,41 @@
  * then you're done — every visit after that (by anyone, including you)
  * is refused because a user now exists. Use the in-app "Users" tab (or
  * create_user_cli.php, if you ever get CLI access) to add more accounts.
+ *
+ * Multi-ward hosting: the token is the ward's single-use setup link from
+ * the stake admin page (stored hashed, with an expiry, in the control
+ * database) instead of SETUP_TOKEN, and creating the account switches the
+ * ward from "waiting for setup" to active. A brand-new ward has no members
+ * yet, so the first account can be created unlinked and linked to its
+ * member record from the Users tab after the first LCR import.
  */
+
+// This is the one page a ward that is still waiting for setup may serve.
+define('TENANT_ALLOW_PENDING_SETUP', true);
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db_connect.php';
+
+$multiWard = tenant_is_multi_ward();
+$ward = current_tenant();
+
+/** Is $token this ward's current, unexpired setup link token? */
+function ward_setup_token_valid($slug, $token) {
+    if (!is_string($token) || !preg_match('/^[0-9a-f]{64}$/', $token)) {
+        return false;
+    }
+    $control = tenant_control_connection();
+    $stmt = $control->prepare(
+        "SELECT setup_token_hash FROM wards
+         WHERE slug = ? AND status = 'pending_setup' AND setup_token_expires > NOW()"
+    );
+    $stmt->bind_param('s', $slug);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    $control->close();
+    return $row && $row['setup_token_hash'] !== null && hash_equals($row['setup_token_hash'], hash('sha256', $token));
+}
 
 $conn->query("CREATE TABLE IF NOT EXISTS users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -55,8 +86,18 @@ if ($countResult) {
     $existingCount = (int) $countResult->fetch_assoc()['cnt'];
 }
 
-$setupToken = Config::get('SETUP_TOKEN');
-$tokenConfigured = !empty($setupToken) && $setupToken !== 'change_this_to_a_long_random_string';
+if ($multiWard) {
+    $setupToken = null;
+    $tokenConfigured = $ward['status'] === 'pending_setup';
+} else {
+    $setupToken = Config::get('SETUP_TOKEN');
+    $tokenConfigured = !empty($setupToken) && $setupToken !== 'change_this_to_a_long_random_string';
+}
+
+// A brand-new ward has no members until its first LCR import, so the first
+// account can't be linked to one yet.
+$memberCountResult = $conn->query("SELECT COUNT(*) AS cnt FROM members WHERE status NOT IN ('moved', 'deceased')");
+$hasMembers = $memberCountResult && (int) $memberCountResult->fetch_assoc()['cnt'] > 0;
 
 $error = null;
 $success = false;
@@ -66,15 +107,37 @@ $members = [];
 if ($existingCount > 0) {
     $error = 'Setup has already been completed — an account already exists. This page no longer does anything. Use the in-app "Users" tab (as the Bishop) to add more accounts.';
 } elseif (!$tokenConfigured) {
-    $error = 'SETUP_TOKEN is not configured. Add a long random SETUP_TOKEN value to your .env file before using this page.';
+    $error = $multiWard
+        ? 'This ward has already been set up. Sign in instead.'
+        : 'SETUP_TOKEN is not configured. Add a long random SETUP_TOKEN value to your .env file before using this page.';
+}
+
+$submittedToken = '';
+$linkToken = $multiWard ? ($_POST['setup_token'] ?? $_GET['token'] ?? '') : '';
+
+// Multi-ward: arriving from the setup link goes straight to the account form.
+if (!$error && $multiWard && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    if (ward_setup_token_valid($ward['slug'], $linkToken)) {
+        $submittedToken = $linkToken;
+        $tokenValidated = true;
+    } else {
+        $error = 'This setup link is invalid or has expired. Ask your stake administrator for a new one.';
+    }
 }
 
 if (!$error && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $submittedToken = $_POST['setup_token'] ?? '';
     $isFinalSubmit = isset($_POST['action']) && $_POST['action'] === 'create_account';
 
-    if (!hash_equals($setupToken, $submittedToken)) {
-        $error = 'Incorrect setup token.';
+    $tokenOk = $multiWard
+        ? ward_setup_token_valid($ward['slug'], $submittedToken)
+        : hash_equals($setupToken, (string) $submittedToken);
+
+    if (!$tokenOk) {
+        $error = $multiWard
+            ? 'This setup link is invalid or has expired. Ask your stake administrator for a new one.'
+            : 'Incorrect setup token.';
+        $submittedToken = '';
     } elseif (!$isFinalSubmit) {
         // Step 1 succeeded: token is correct. Render step 2 (account form
         // with the member list) without touching the database again yet.
@@ -91,8 +154,10 @@ if (!$error && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Username is required.';
         } elseif (!preg_match('/^[A-Za-z0-9_.\-]+$/', $username) || strlen($username) > 50) {
             $error = 'Username may only contain letters, numbers, and . _ - (max 50 characters).';
-        } elseif ($member_id <= 0) {
+        } elseif ($hasMembers && $member_id <= 0) {
             $error = 'Please select the member this account belongs to.';
+        } elseif (!$hasMembers && ($displayInfo === '' || strlen($displayInfo) > 100)) {
+            $error = 'Please enter your name (up to 100 characters).';
         } elseif (!in_array($role, ['bishop', 'counselor', 'leader'], true)) {
             $error = 'Invalid role.';
         } elseif (!is_string($password) || strlen($password) < 8) {
@@ -105,6 +170,21 @@ if (!$error && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($recheckCount > 0) {
                 $error = 'Setup has already been completed by someone else since this page loaded. Refresh to confirm.';
+            } elseif (!$hasMembers) {
+                // No members yet: an unlinked account, named as typed.
+                $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                $stmt = $conn->prepare(
+                    "INSERT INTO users (username, member_id, display_name, password_hash, role, status)
+                     VALUES (?, NULL, ?, ?, ?, 'active')"
+                );
+                $stmt->bind_param('ssss', $username, $displayInfo, $passwordHash, $role);
+                if ($stmt->execute()) {
+                    $success = true;
+                    error_log("First user account created via setup_first_user.php: '$username' ($role, not yet linked to a member)");
+                } else {
+                    $error = 'Failed to create account: ' . $stmt->error;
+                }
+                $stmt->close();
             } else {
                 $memberCheck = $conn->prepare(
                     "SELECT first_name, last_name FROM members
@@ -146,8 +226,27 @@ if (!$error && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Multi-ward: the account exists, so the ward goes live and its link stops working.
+if ($success && $multiWard) {
+    try {
+        $control = tenant_control_connection();
+        $stmt = $control->prepare(
+            "UPDATE wards SET status = 'active', setup_token_hash = NULL, setup_token_expires = NULL
+             WHERE slug = ? AND status = 'pending_setup'"
+        );
+        $stmt->bind_param('s', $ward['slug']);
+        $stmt->execute();
+        $stmt->close();
+        $control->close();
+    } catch (Throwable $e) {
+        // The account exists, so this page now refuses; the stake admin can
+        // still bring the ward live with Disable, then Enable.
+        error_log("setup_first_user.php: account created but ward '{$ward['slug']}' not activated: " . $e->getMessage());
+    }
+}
+
 // Load the member picker only once the token has been validated this request.
-if ($tokenValidated && !$success) {
+if ($tokenValidated && !$success && $hasMembers) {
     $result = $conn->query(
         "SELECT m.member_id, CONCAT(m.first_name, ' ', m.last_name) AS member_name
          FROM members m
@@ -260,25 +359,33 @@ $conn->close();
             <div class="message success">
                 Account created successfully. This setup page is now permanently disabled.
             </div>
-            <a class="login-link" href="index.html">Go to login &rarr;</a>
+            <a class="login-link" href="./">Go to login &rarr;</a>
+            <?php if (!$hasMembers): ?>
+                <p class="subtitle" style="margin-top:16px">Next: upload your ward's Member List from LCR on the Dashboard, then link your account to your member record in Administration &rarr; Users.</p>
+            <?php endif; ?>
         <?php else: ?>
             <?php if ($error): ?>
                 <div class="message error"><?php echo htmlspecialchars($error); ?></div>
             <?php endif; ?>
 
             <?php if ($existingCount === 0 && $tokenConfigured): ?>
-                <?php if (!$tokenValidated): ?>
+                <?php if (!$tokenValidated && !$multiWard): ?>
                     <!-- Step 1: token only. No member data is rendered until this passes. -->
                     <form method="POST">
                         <label for="setup_token">Setup Token:</label>
                         <input type="password" id="setup_token" name="setup_token" required autocomplete="off">
                         <button type="submit">Continue</button>
                     </form>
-                <?php else: ?>
+                <?php elseif ($tokenValidated): ?>
                     <!-- Step 2: token already validated server-side this request. -->
                     <form method="POST" id="setup-form">
                         <input type="hidden" name="action" value="create_account">
                         <input type="hidden" name="setup_token" value="<?php echo htmlspecialchars($submittedToken); ?>">
+                        <?php if (!$hasMembers): ?>
+                        <label for="setup-display-name">Your name:</label>
+                        <input type="text" id="setup-display-name" name="display_name" required maxlength="100" autocomplete="name"
+                               value="<?php echo htmlspecialchars($_POST['display_name'] ?? ''); ?>">
+                        <?php else: ?>
                         <input type="hidden" name="display_name" id="setup-display-name">
 
                         <label for="member_id">Member:</label>
@@ -290,6 +397,7 @@ $conn->close();
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        <?php endif; ?>
 
                         <label for="username">Username:</label>
                         <input type="text" id="username" name="username" required autocomplete="off">
@@ -306,6 +414,7 @@ $conn->close();
 
                         <button type="submit">Create Account</button>
                     </form>
+                    <?php if ($hasMembers): ?>
                     <script>
                         // Client-side filter for the already-rendered (server-validated) member list.
                         document.getElementById('member_filter').addEventListener('input', function () {
@@ -323,6 +432,7 @@ $conn->close();
                             document.getElementById('setup-display-name').value = selected ? selected.getAttribute('data-name') : '';
                         });
                     </script>
+                    <?php endif; ?>
                 <?php endif; ?>
             <?php endif; ?>
         <?php endif; ?>

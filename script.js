@@ -4476,8 +4476,8 @@ function displayUsersTable(users) {
 
         return `
             <tr>
-                <td>${user.display_name}</td>
-                <td>${user.username}</td>
+                <td>${escapeHtml(user.display_name)}${user.member_id ? '' : '<br><span class="user-unlinked">Not linked to a member yet. Use Edit to link.</span>'}</td>
+                <td>${escapeHtml(user.username)}</td>
                 <td>${roleLabel}</td>
                 <td>${statusLabel}</td>
                 <td>${lastLogin}</td>
@@ -4715,7 +4715,7 @@ function openUserModal(userId = null) {
         document.getElementById('user-modal-title').textContent = 'Edit User';
         // display_name is always derived from the linked member, so it
         // doubles as the search box's pre-filled text.
-        memberSearch.value = user ? user.display_name : '';
+        memberSearch.value = user && user.member_id ? user.display_name : '';
         document.getElementById('user-member-id-input').value = user ? user.member_id : '';
         usernameInput.value = user ? user.username : '';
         usernameInput.disabled = true;
