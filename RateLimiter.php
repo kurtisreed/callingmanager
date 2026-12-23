@@ -55,58 +55,54 @@ class RateLimiter {
      */
     public function checkRateLimit($ip_address) {
         $this->cleanupOldAttempts();
-        
-        // Check for recent lockout (failed attempts within lockout period)
-        $lockout_time = date('Y-m-d H:i:s', strtotime("-{$this->lockout_minutes} minutes"));
-        
-        $lockout_sql = "SELECT COUNT(*) as failed_count, MAX(attempt_time) as last_attempt 
-                       FROM login_attempts 
-                       WHERE ip_address = ? 
-                       AND attempt_time > ? 
-                       AND success = FALSE";
-        
-        $stmt = $this->conn->prepare($lockout_sql);
-        $stmt->bind_param("ss", $ip_address, $lockout_time);
-        $stmt->execute();
-        $lockout_result = $stmt->get_result()->fetch_assoc();
-        
-        // If we have max failed attempts within lockout period, check if still locked
-        if ($lockout_result['failed_count'] >= $this->max_attempts) {
-            $last_attempt_time = strtotime($lockout_result['last_attempt']);
-            $lockout_expires = $last_attempt_time + ($this->lockout_minutes * 60);
-            $current_time = time();
-            
-            if ($current_time < $lockout_expires) {
-                return [
-                    'blocked' => true,
-                    'remaining_lockout' => $lockout_expires - $current_time,
-                    'attempts_left' => 0
-                ];
-            }
+
+        // Locked out: max_attempts failures within the lockout period.
+        $lockout = $this->recentFailures($ip_address, $this->lockout_minutes);
+        if ($lockout['count'] >= $this->max_attempts && $lockout['lockout_remaining'] > 0) {
+            return [
+                'blocked' => true,
+                'remaining_lockout' => $lockout['lockout_remaining'],
+                'attempts_left' => 0
+            ];
         }
-        
-        // Check attempts within the current window
-        $window_time = date('Y-m-d H:i:s', strtotime("-{$this->window_minutes} minutes"));
-        
-        $window_sql = "SELECT COUNT(*) as attempt_count 
-                      FROM login_attempts 
-                      WHERE ip_address = ? 
-                      AND attempt_time > ? 
-                      AND success = FALSE";
-        
-        $stmt = $this->conn->prepare($window_sql);
-        $stmt->bind_param("ss", $ip_address, $window_time);
-        $stmt->execute();
-        $window_result = $stmt->get_result()->fetch_assoc();
-        
-        $attempts_made = $window_result['attempt_count'];
+
+        // Otherwise, how many failures are left within the current window.
+        $attempts_made = $this->recentFailures($ip_address, $this->window_minutes)['count'];
         $attempts_left = max(0, $this->max_attempts - $attempts_made);
-        
+
         return [
             'blocked' => $attempts_left <= 0,
             'remaining_lockout' => 0,
             'attempts_left' => $attempts_left
         ];
+    }
+
+    /**
+     * Failed attempts from this IP in the last $minutes, ignoring any before
+     * its most recent successful login (that's what resetAttempts() records),
+     * plus seconds left in the lockout counted from the latest failure.
+     *
+     * All time arithmetic is done by MySQL, against the same clock that
+     * stamped attempt_time: PHP's timezone can differ from the database's,
+     * which used to shift these cutoffs by hours.
+     */
+    private function recentFailures($ip_address, $minutes) {
+        $sql = "SELECT COUNT(*) AS cnt,
+                       GREATEST(0, IFNULL(TIMESTAMPDIFF(SECOND, NOW(), MAX(attempt_time) + INTERVAL ? MINUTE), 0)) AS remaining
+                FROM login_attempts
+                WHERE ip_address = ?
+                  AND success = FALSE
+                  AND attempt_time > NOW() - INTERVAL ? MINUTE
+                  AND id > (SELECT IFNULL(MAX(id), 0) FROM login_attempts
+                            WHERE ip_address = ? AND success = TRUE)";
+        $stmt = $this->conn->prepare($sql);
+        $lockout = (int) $this->lockout_minutes;
+        $window = (int) $minutes;
+        $stmt->bind_param("isis", $lockout, $ip_address, $window, $ip_address);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return ['count' => (int) $row['cnt'], 'lockout_remaining' => (int) $row['remaining']];
     }
     
     /**
@@ -149,12 +145,7 @@ class RateLimiter {
      */
     private function cleanupOldAttempts() {
         // Keep records for 7 days for auditing purposes
-        $cleanup_time = date('Y-m-d H:i:s', strtotime('-7 days'));
-        
-        $sql = "DELETE FROM login_attempts WHERE attempt_time < ?";
-        $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("s", $cleanup_time);
-        $stmt->execute();
+        $this->conn->query("DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL 7 DAY");
     }
     
     /**
@@ -164,18 +155,18 @@ class RateLimiter {
      * @return array Statistics array
      */
     public function getStats($hours = 24) {
-        $since_time = date('Y-m-d H:i:s', strtotime("-{$hours} hours"));
-        
+        $hours = (int) $hours;
+
         $sql = "SELECT 
                     COUNT(*) as total_attempts,
                     SUM(CASE WHEN success = TRUE THEN 1 ELSE 0 END) as successful_attempts,
                     SUM(CASE WHEN success = FALSE THEN 1 ELSE 0 END) as failed_attempts,
                     COUNT(DISTINCT ip_address) as unique_ips
                 FROM login_attempts 
-                WHERE attempt_time > ?";
+                WHERE attempt_time > NOW() - INTERVAL ? HOUR";
         
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("s", $since_time);
+        $stmt->bind_param("i", $hours);
         $stmt->execute();
         
         return $stmt->get_result()->fetch_assoc();
@@ -187,40 +178,29 @@ class RateLimiter {
      * @return array List of blocked IP addresses with details
      */
     public function getBlockedIPs() {
-        $lockout_time = date('Y-m-d H:i:s', strtotime("-{$this->lockout_minutes} minutes"));
-        
-        $sql = "SELECT 
-                    ip_address, 
+        $sql = "SELECT
+                    ip_address,
                     COUNT(*) as failed_count,
                     MAX(attempt_time) as last_attempt,
-                    MIN(attempt_time) as first_attempt
-                FROM login_attempts 
-                WHERE attempt_time > ? 
+                    MIN(attempt_time) as first_attempt,
+                    MAX(attempt_time) + INTERVAL ? MINUTE AS lockout_expires,
+                    TIMESTAMPDIFF(SECOND, NOW(), MAX(attempt_time) + INTERVAL ? MINUTE) AS remaining_seconds
+                FROM login_attempts la
+                WHERE attempt_time > NOW() - INTERVAL ? MINUTE
                 AND success = FALSE
-                GROUP BY ip_address 
-                HAVING failed_count >= ?
+                AND id > (SELECT IFNULL(MAX(s.id), 0) FROM login_attempts s
+                          WHERE s.ip_address = la.ip_address AND s.success = TRUE)
+                GROUP BY ip_address
+                HAVING failed_count >= ? AND remaining_seconds > 0
                 ORDER BY last_attempt DESC";
-        
+
+        $minutes = (int) $this->lockout_minutes;
+        $max = (int) $this->max_attempts;
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("si", $lockout_time, $this->max_attempts);
+        $stmt->bind_param("iiii", $minutes, $minutes, $minutes, $max);
         $stmt->execute();
-        
-        $blocked_ips = [];
-        $result = $stmt->get_result();
-        
-        while ($row = $result->fetch_assoc()) {
-            $last_attempt_time = strtotime($row['last_attempt']);
-            $lockout_expires = $last_attempt_time + ($this->lockout_minutes * 60);
-            
-            // Only include if still within lockout period
-            if (time() < $lockout_expires) {
-                $row['lockout_expires'] = date('Y-m-d H:i:s', $lockout_expires);
-                $row['remaining_seconds'] = $lockout_expires - time();
-                $blocked_ips[] = $row;
-            }
-        }
-        
-        return $blocked_ips;
+
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 }
 ?>
