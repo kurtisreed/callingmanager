@@ -121,7 +121,7 @@ try {
     
     echo json_encode([
         'success' => false,
-        'message' => $e->getMessage()
+        'message' => client_error_message($e)
     ]);
 }
 

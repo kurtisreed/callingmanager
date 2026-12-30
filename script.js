@@ -115,7 +115,7 @@ function saveChangePassword() {
             responseEl.innerHTML = '<p style="color:green;">Password changed successfully.</p>';
             setTimeout(closeChangePasswordModal, 1200);
         } else {
-            responseEl.innerHTML = `<p style="color:red;">${result.message || 'Error changing password.'}</p>`;
+            responseEl.innerHTML = `<p style="color:red;">${escapeHtml(result.message || 'Error changing password.')}</p>`;
         }
     })
     .catch(() => {
@@ -1088,16 +1088,16 @@ function loadCurrentCallingHolder(callingId) {
                 
                 if (activeMembers.length === 1) {
                     const member = activeMembers[0];
-                    html += `<p style="margin: 2px;">${member.member_name}`;
+                    html += `<p style="margin: 2px;">${escapeHtml(member.member_name)}`;
                     if (member.date_set_apart) {
-                        html += ` <em>(${member.date_set_apart})</em>`;
+                        html += ` <em>(${escapeHtml(member.date_set_apart)})</em>`;
                     }
                     html += '</p>';
                 } else {
                     activeMembers.forEach(member => {
-                        html += `<p style="margin: 2px;">${member.member_name}`;
+                        html += `<p style="margin: 2px;">${escapeHtml(member.member_name)}`;
                         if (member.date_set_apart) {
-                            html += ` <em>(${member.date_set_apart})</em>`;
+                            html += ` <em>(${escapeHtml(member.date_set_apart)})</em>`;
                         }
                         html += '</p>';
                     });
@@ -1400,7 +1400,7 @@ function buildSmallBoxes() {
         })
         .catch(error => {
             console.error('Error loading callings overview:', error);
-            largeBox.innerHTML = `<p style="color: red;">Error loading data. Please try again. (${error.message})</p>`;
+            largeBox.innerHTML = `<p style="color: red;">Error loading data. Please try again. (${escapeHtml(error.message)})</p>`;
         });
 }
 function initializeDragAndDrop() {
@@ -1515,9 +1515,9 @@ function renderBoxes(groupedData) {
                     ? ` <span class="release-symbol">🚢</span>`
                     : '';
                 const nameHtml = member.pending_release
-                    ? `<span style="color: red;">${member.first_name} ${member.last_name} (${member.date_set_apart})</span>`
-                    : `${member.first_name} ${member.last_name} (${member.date_set_apart})`;
-                return `<div data-member-id="${member.member_id}">     - ${releaseTag}${nameHtml}</div>`;
+                    ? `<span style="color: red;">${escapeHtml(member.first_name)} ${escapeHtml(member.last_name)} (${escapeHtml(member.date_set_apart)})</span>`
+                    : `${escapeHtml(member.first_name)} ${escapeHtml(member.last_name)} (${escapeHtml(member.date_set_apart)})`;
+                return `<div data-member-id="${escapeHtml(member.member_id)}">     - ${releaseTag}${nameHtml}</div>`;
             }).join('') || `<div style="font-style: italic; color: green;">     - (Vacant)</div>`;
 
             let indicatorHtml = '';
@@ -1528,8 +1528,8 @@ function renderBoxes(groupedData) {
             }
 
             return `
-                <div class="box-title" data-calling-id="${calling.callingId}" data-title="${calling.callingName}">
-                    ${indicatorHtml} <span class="calling-name ${calling.considering ? 'considering' : ''}">${calling.callingName}</span>
+                <div class="box-title" data-calling-id="${escapeHtml(calling.callingId)}" data-title="${escapeHtml(calling.callingName)}">
+                    ${indicatorHtml} <span class="calling-name ${calling.considering ? 'considering' : ''}">${escapeHtml(calling.callingName)}</span>
                 </div>
                 <div class="box-content">
                     ${membersHtml}
@@ -1541,8 +1541,8 @@ function renderBoxes(groupedData) {
         const orgClassName = groupInfo.organization.replace(/[^a-zA-Z0-9]/g, '');
 
         const boxHtml = `
-            <div class="small-box ${orgClassName}" data-grouping="${groupingName}">
-                <div class="box-header">${groupingName}</div>
+            <div class="small-box ${orgClassName}" data-grouping="${escapeHtml(groupingName)}">
+                <div class="box-header">${escapeHtml(groupingName)}</div>
                 <div class="box-content-wrapper" style="padding: 5px 8px;">
                     ${groupContentHtml}
                 </div>
@@ -2068,7 +2068,7 @@ function fetchCurrentCallings(memberId, memberName) {
             container.innerHTML = ''; // Clear previous content
 
             // Add title with member name
-            let content = `<h4>${memberName}: Current Callings</h4>`;
+            let content = `<h4>${escapeHtml(memberName)}: Current Callings</h4>`;
 
             if (data.length > 0) {
                 let table = '<table>';
@@ -2087,10 +2087,10 @@ function fetchCurrentCallings(memberId, memberName) {
                     table += `
                         <tr>
                             <td>${isActive ? 'Active' : 'Old'}</td>
-                            <td>${isActive ? `<input type="checkbox" class="release-calling-checkbox" value="${calling.id}">` : ''}</td>
-                            <td>${calling.calling_name}</td>
-                            <td>${calling.date_set_apart}</td>
-                            <td>${calling.date_released ? calling.date_released : '—'}</td>
+                            <td>${isActive ? `<input type="checkbox" class="release-calling-checkbox" value="${escapeHtml(calling.id)}">` : ''}</td>
+                            <td>${escapeHtml(calling.calling_name)}</td>
+                            <td>${escapeHtml(calling.date_set_apart)}</td>
+                            <td>${escapeHtml(calling.date_released ? calling.date_released : '—')}</td>
                         </tr>
                     `;
                 });
@@ -2141,8 +2141,8 @@ function fetchCallingsForMember(memberId) {
                     table += `
                         <tr>
                             <td>Active</td>
-                            <td>${calling.calling_name}</td>
-                            <td>${calling.date_set_apart}</td>
+                            <td>${escapeHtml(calling.calling_name)}</td>
+                            <td>${escapeHtml(calling.date_set_apart)}</td>
                         </tr>
                     `;
                 });
@@ -2178,9 +2178,9 @@ function fetchPossibleCallingsForMember(memberId) {
                 data.forEach(calling => {
                     table += `
                         <tr>
-                            <td>${calling.status}</td>
-                            <td>${calling.calling_name}</td>
-                            <td>${calling.date_updated}</td>
+                            <td>${escapeHtml(calling.status)}</td>
+                            <td>${escapeHtml(calling.calling_name)}</td>
+                            <td>${escapeHtml(calling.date_updated)}</td>
                         </tr>
                     `;
                 });
@@ -2217,9 +2217,9 @@ function fetchCallingHistoryForMember(memberId) {
                 data.forEach(history => {
                     table += `
                         <tr>
-                            <td>${history.calling_name}</td>
-                            <td>${history.approximate_period || '—'}</td>
-                            <td>${history.notes || '—'}</td>
+                            <td>${escapeHtml(history.calling_name)}</td>
+                            <td>${escapeHtml(history.approximate_period || '—')}</td>
+                            <td>${escapeHtml(history.notes || '—')}</td>
                         </tr>
                     `;
                 });
@@ -2299,7 +2299,7 @@ function fetchCallingMembers(callingId, callingName) {
             container.innerHTML = ''; // Clear previous content
 
             // Add title with calling name
-            let content = `<h4>${callingName}: Current Status</h4>`;
+            let content = `<h4>${escapeHtml(callingName)}: Current Status</h4>`;
 
             if (data.length > 0) {
                 let table = '<table>';
@@ -2318,10 +2318,10 @@ function fetchCallingMembers(callingId, callingName) {
                     table += `
                         <tr>
                             <td>${isActive ? 'Active' : 'Old'}</td>
-                            <td>${isActive ? `<input type="checkbox" class="release-member-checkbox" value="${member.id}">` : ''}</td>
-                            <td data-member-id="${member.member_id}" data-current-calling-id="${member.id}">${member.member_name}</td>
-                            <td>${member.date_set_apart}</td>
-                            <td>${member.date_released ? member.date_released : '—'}</td>
+                            <td>${isActive ? `<input type="checkbox" class="release-member-checkbox" value="${escapeHtml(member.id)}">` : ''}</td>
+                            <td data-member-id="${escapeHtml(member.member_id)}" data-current-calling-id="${escapeHtml(member.id)}">${escapeHtml(member.member_name)}</td>
+                            <td>${escapeHtml(member.date_set_apart)}</td>
+                            <td>${escapeHtml(member.date_released ? member.date_released : '—')}</td>
                         </tr>
                     `;
                 });
@@ -2372,9 +2372,9 @@ function fetchMembersForCalling(callingId) {
                         <tr>
                             <td>${isActive ? 'Active' : 'Old'}</td>
 
-                            <td>${member.member_name}</td>
-                            <td>${member.date_set_apart}</td>
-                            <td>${member.date_released ? member.date_released : '—'}</td>
+                            <td>${escapeHtml(member.member_name)}</td>
+                            <td>${escapeHtml(member.date_set_apart)}</td>
+                            <td>${escapeHtml(member.date_released ? member.date_released : '—')}</td>
                         </tr>
                     `;
                 });
@@ -2410,9 +2410,9 @@ function fetchPossibleMembersForCalling(callingId) {
                 data.forEach(member => {
                     table += `
                         <tr>
-                            <td>${member.status}</td>
-                            <td>${member.member_name}</td>
-                            <td>${member.date_updated}</td>
+                            <td>${escapeHtml(member.status)}</td>
+                            <td>${escapeHtml(member.member_name)}</td>
+                            <td>${escapeHtml(member.date_updated)}</td>
                         </tr>
                     `;
                 });
@@ -2834,12 +2834,12 @@ function createProgressIndicator(process) {
 
                 const stepClass = isCompleted ? 'completed' : 'pending clickable-step';
                 const clickAttrs = !isCompleted ? `
-                    data-process-id="${process.id}"
-                    data-step="${step}"
-                    data-member-id="${process.member_id}"
-                    data-calling-id="${process.calling_id}"
-                    data-member-name="${process.member_name}"
-                    data-calling-name="${process.calling_name}"
+                    data-process-id="${escapeHtml(process.id)}"
+                    data-step="${escapeHtml(step)}"
+                    data-member-id="${escapeHtml(process.member_id)}"
+                    data-calling-id="${escapeHtml(process.calling_id)}"
+                    data-member-name="${escapeHtml(process.member_name)}"
+                    data-calling-name="${escapeHtml(process.calling_name)}"
                     title="Click to mark as ${stepLabels[index]}"` : '';
 
                 return `
@@ -2847,13 +2847,13 @@ function createProgressIndicator(process) {
                         <div class="step-icon">${isCompleted ? '✓' : '○'}</div>
                         <div class="step-label">${stepLabels[index]}</div>
                         ${formattedDate ? `<div class="step-date editable-date"
-                                              data-process-id="${process.id}"
+                                              data-process-id="${escapeHtml(process.id)}"
                                               data-date-field="${dateFields[index]}"
-                                              data-current-date="${stepDate}"
-                                              data-step-status="${step}"
-                                              data-current-process-status="${process.status}"
+                                              data-current-date="${escapeHtml(stepDate)}"
+                                              data-step-status="${escapeHtml(step)}"
+                                              data-current-process-status="${escapeHtml(process.status)}"
                                               data-step-label="${stepLabels[index]}"
-                                              title="Click to edit date">${formattedDate}</div>` : ''}
+                                              title="Click to edit date">${escapeHtml(formattedDate)}</div>` : ''}
                     </div>
                 `;
             }).join('<div class="step-connector"></div>')}
@@ -2865,7 +2865,7 @@ function createProgressIndicator(process) {
 function createActionButtons(process) {
     return `
         <button class="action-btn remove-btn process-cancel-btn"
-                data-id="${process.id}">
+                data-id="${escapeHtml(process.id)}">
             Cancel
         </button>`;
 }
@@ -2970,7 +2970,7 @@ function saveEditStepDate() {
             }
         } else {
             document.getElementById('edit-step-date-response').innerHTML =
-                `<p style="color:red;">${data.message || 'Error saving date.'}</p>`;
+                `<p style="color:red;">${escapeHtml(data.message || 'Error saving date.')}</p>`;
         }
     })
     .catch(() => {
@@ -3005,7 +3005,7 @@ function revertProcessStep() {
             }
         } else {
             document.getElementById('edit-step-date-response').innerHTML =
-                `<p style="color:red;">${data.message || 'Error reverting step.'}</p>`;
+                `<p style="color:red;">${escapeHtml(data.message || 'Error reverting step.')}</p>`;
         }
     })
     .catch(() => {
@@ -3174,7 +3174,7 @@ function fetchFinalizeModalData(memberId, memberName, callingId, callingName) {
             const container = document.getElementById('finalize-member-callings-container');
             container.innerHTML = '';
 
-            let content = `<h4>${memberName}: Current Callings</h4>`;
+            let content = `<h4>${escapeHtml(memberName)}: Current Callings</h4>`;
 
             if (data.length > 0) {
                 let table = '<table>';
@@ -3193,10 +3193,10 @@ function fetchFinalizeModalData(memberId, memberName, callingId, callingName) {
                     table += `
                         <tr>
                             <td>${isActive ? 'Active' : 'Old'}</td>
-                            <td>${isActive ? `<input type="checkbox" class="finalize-release-calling-checkbox" value="${calling.id}">` : ''}</td>
-                            <td>${calling.calling_name}</td>
-                            <td>${calling.date_set_apart}</td>
-                            <td>${calling.date_released ? calling.date_released : '—'}</td>
+                            <td>${isActive ? `<input type="checkbox" class="finalize-release-calling-checkbox" value="${escapeHtml(calling.id)}">` : ''}</td>
+                            <td>${escapeHtml(calling.calling_name)}</td>
+                            <td>${escapeHtml(calling.date_set_apart)}</td>
+                            <td>${escapeHtml(calling.date_released ? calling.date_released : '—')}</td>
                         </tr>
                     `;
                 });
@@ -3224,7 +3224,7 @@ function fetchFinalizeModalData(memberId, memberName, callingId, callingName) {
             const container = document.getElementById('finalize-calling-members-container');
             container.innerHTML = '';
 
-            let content = `<h4>${callingName}: Current Status</h4>`;
+            let content = `<h4>${escapeHtml(callingName)}: Current Status</h4>`;
 
             if (data.length > 0) {
                 let table = '<table>';
@@ -3243,10 +3243,10 @@ function fetchFinalizeModalData(memberId, memberName, callingId, callingName) {
                     table += `
                         <tr>
                             <td>${isActive ? 'Active' : 'Old'}</td>
-                            <td>${isActive ? `<input type="checkbox" class="finalize-release-member-checkbox" value="${member.id}">` : ''}</td>
-                            <td>${member.member_name}</td>
-                            <td>${member.date_set_apart}</td>
-                            <td>${member.date_released ? member.date_released : '—'}</td>
+                            <td>${isActive ? `<input type="checkbox" class="finalize-release-member-checkbox" value="${escapeHtml(member.id)}">` : ''}</td>
+                            <td>${escapeHtml(member.member_name)}</td>
+                            <td>${escapeHtml(member.date_set_apart)}</td>
+                            <td>${escapeHtml(member.date_released ? member.date_released : '—')}</td>
                         </tr>
                     `;
                 });
@@ -3283,7 +3283,7 @@ function fetchFinalizeCandidates(callingId, excludeMemberId) {
                 const section = document.getElementById('finalize-remove-other-candidates-section');
                 const list = document.getElementById('finalize-other-candidates-list');
 
-                list.innerHTML = otherCandidates.map(candidate => candidate.member_name).join(', ');
+                list.textContent = otherCandidates.map(candidate => candidate.member_name).join(', ');
                 section.style.display = 'block';
             } else {
                 document.getElementById('finalize-remove-other-candidates-section').style.display = 'none';
@@ -3542,11 +3542,16 @@ function formatDateTime(dateString) {
 }
 
 // Escapes text for safe insertion into innerHTML
+// Escapes a value for use anywhere in HTML built as a string, including
+// inside quoted attributes, so data from the database can't add markup.
 function escapeHtml(text) {
     if (text === null || text === undefined) return '';
-    const div = document.createElement('div');
-    div.textContent = String(text);
-    return div.innerHTML;
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 // Global variables to store data for filtering
@@ -3869,10 +3874,10 @@ function displayYouthGroupTable(youth, group) {
         tableHTML += '<tr>';
         columns.forEach(col => {
             if (col.key === 'member_name') {
-                tableHTML += `<td><span class="interview-history-link" style="cursor: pointer; color: #0c2238; text-decoration: underline;" data-member-id="${member.member_id}">${member.member_name}</span></td>`;
+                tableHTML += `<td><span class="interview-history-link" style="cursor: pointer; color: #0c2238; text-decoration: underline;" data-member-id="${escapeHtml(member.member_id)}">${escapeHtml(member.member_name)}</span></td>`;
             } else {
                 const value = col.key === 'birthdate' ? formatDate(member.birthdate) : member[col.key];
-                tableHTML += `<td>${value}</td>`;
+                tableHTML += `<td>${escapeHtml(value)}</td>`;
             }
         });
         tableHTML += '</tr>';
@@ -3999,23 +4004,23 @@ function displayInterviewWindowTable(entries) {
             // completed_by/notes may be null if this user's role isn't
             // permitted to see who conducted it or the notes.
             const byText = entry.completed_by
-                ? ` by ${CONDUCTED_BY_LABELS[entry.completed_by] || entry.completed_by}`
+                ? ` by ${escapeHtml(CONDUCTED_BY_LABELS[entry.completed_by] || entry.completed_by)}`
                 : '';
-            statusHTML = `<span class="interview-status-done">✅ Done ${formatDate(entry.completed_date)}${byText}</span>`;
+            statusHTML = `<span class="interview-status-done">✅ Done ${escapeHtml(formatDate(entry.completed_date))}${byText}</span>`;
             if (entry.notes) {
-                statusHTML += `<div style="font-size: 12px; color: #666; margin-top: 2px;">${entry.notes}</div>`;
+                statusHTML += `<div style="font-size: 12px; color: #666; margin-top: 2px;">${escapeHtml(entry.notes)}</div>`;
             }
         } else {
             statusHTML = `<span class="interview-status-needed">⚠ Needed</span> ` +
                 `<button type="button" class="action-btn save-btn interview-mark-done-btn" ` +
-                `data-member-id="${entry.member_id}" data-interview-type="${entry.interview_type}">Mark Done</button>`;
+                `data-member-id="${escapeHtml(entry.member_id)}" data-interview-type="${escapeHtml(entry.interview_type)}">Mark Done</button>`;
         }
 
         tableHTML += '<tr>';
-        tableHTML += `<td data-label=""><span class="interview-history-link" style="cursor: pointer; color: #0c2238; text-decoration: underline;" data-member-id="${entry.member_id}">${entry.member_name}</span></td>`;
-        tableHTML += `<td data-label="Birthdate">${formatDate(entry.birthdate)}</td>`;
-        tableHTML += `<td data-label="Type">${typeLabel}</td>`;
-        tableHTML += `<td data-label="Assigned To">${entry.assigned_to}</td>`;
+        tableHTML += `<td data-label=""><span class="interview-history-link" style="cursor: pointer; color: #0c2238; text-decoration: underline;" data-member-id="${escapeHtml(entry.member_id)}">${escapeHtml(entry.member_name)}</span></td>`;
+        tableHTML += `<td data-label="Birthdate">${escapeHtml(formatDate(entry.birthdate))}</td>`;
+        tableHTML += `<td data-label="Type">${escapeHtml(typeLabel)}</td>`;
+        tableHTML += `<td data-label="Assigned To">${escapeHtml(entry.assigned_to)}</td>`;
         tableHTML += `<td data-label="Status">${statusHTML}</td>`;
         tableHTML += '</tr>';
     });
@@ -4081,11 +4086,11 @@ function displayRecentInterviewsTable(history) {
             : '—';
 
         tableHTML += '<tr>';
-        tableHTML += `<td data-label=""><span class="interview-history-link" style="cursor: pointer; color: #0c2238; text-decoration: underline;" data-member-id="${entry.member_id}">${entry.member_name}</span></td>`;
-        tableHTML += `<td data-label="Type">${typeLabel}</td>`;
-        tableHTML += `<td data-label="Date">${formatDate(entry.interview_date)}</td>`;
-        tableHTML += `<td data-label="Conducted By">${byLabel}</td>`;
-        tableHTML += `<td data-label="Notes">${entry.notes || ''}</td>`;
+        tableHTML += `<td data-label=""><span class="interview-history-link" style="cursor: pointer; color: #0c2238; text-decoration: underline;" data-member-id="${escapeHtml(entry.member_id)}">${escapeHtml(entry.member_name)}</span></td>`;
+        tableHTML += `<td data-label="Type">${escapeHtml(typeLabel)}</td>`;
+        tableHTML += `<td data-label="Date">${escapeHtml(formatDate(entry.interview_date))}</td>`;
+        tableHTML += `<td data-label="Conducted By">${escapeHtml(byLabel)}</td>`;
+        tableHTML += `<td data-label="Notes">${escapeHtml(entry.notes || '')}</td>`;
         tableHTML += '</tr>';
     });
 
@@ -4119,7 +4124,19 @@ function openLogInterviewModal(memberId = null, memberName = null, interviewType
     document.getElementById('log-interview-response').innerHTML = '';
     document.getElementById('log-interview-notes').value = '';
     document.getElementById('log-interview-date').value = new Date().toISOString().split('T')[0];
-    document.getElementById('log-interview-conducted-by').value = 'bishop';
+    // Only offer the "conducted by" choices this role may record (the
+    // server enforces the same rule).
+    const conductedBySelect = document.getElementById('log-interview-conducted-by');
+    const allowedConductedBy = {
+        bishop: ['bishop', 'first_counselor', 'second_counselor', 'other'],
+        counselor: ['first_counselor', 'second_counselor'],
+    }[currentUserRole] || ['other'];
+    Array.from(conductedBySelect.options).forEach(opt => {
+        const allowed = allowedConductedBy.includes(opt.value);
+        opt.hidden = !allowed;
+        opt.disabled = !allowed;
+    });
+    conductedBySelect.value = allowedConductedBy[0];
 
     const lockedWrap = document.getElementById('log-interview-member-locked');
     const searchWrap = document.getElementById('log-interview-member-search-wrap');
@@ -4318,7 +4335,7 @@ function saveInterviewLog() {
                 openInterviewHistoryModal(_logInterviewReturnTo.memberId, _logInterviewReturnTo.memberName);
             }
         } else {
-            responseEl.innerHTML = `<p style="color:red;">${result.message || 'Error saving interview.'}</p>`;
+            responseEl.innerHTML = `<p style="color:red;">${escapeHtml(result.message || 'Error saving interview.')}</p>`;
         }
     })
     .catch(() => {
@@ -4478,13 +4495,13 @@ function displayUsersTable(users) {
             <tr>
                 <td>${escapeHtml(user.display_name)}${user.member_id ? '' : '<br><span class="user-unlinked">Not linked to a member yet. Use Edit to link.</span>'}</td>
                 <td>${escapeHtml(user.username)}</td>
-                <td>${roleLabel}</td>
+                <td>${escapeHtml(roleLabel)}</td>
                 <td>${statusLabel}</td>
-                <td>${lastLogin}</td>
+                <td>${escapeHtml(lastLogin)}</td>
                 <td>
                     <div class="process-actions">
-                        <button class="action-btn edit-btn" onclick="openUserModal(${user.user_id})">Edit</button>
-                        <button class="action-btn remove-btn" onclick="toggleUserStatus(${user.user_id}, '${user.status}')">${toggleLabel}</button>
+                        <button class="action-btn edit-btn" onclick="openUserModal(${Number(user.user_id)})">Edit</button>
+                        <button class="action-btn remove-btn" onclick="toggleUserStatus(${Number(user.user_id)}, '${escapeHtml(user.status)}')">${toggleLabel}</button>
                     </div>
                 </td>
             </tr>
@@ -4848,7 +4865,7 @@ function saveUser() {
                 closeUserModal();
                 fetchAndDisplayUsers();
             } else {
-                responseEl.innerHTML = `<p style="color:red;">${result.message || 'Error saving user.'}</p>`;
+                responseEl.innerHTML = `<p style="color:red;">${escapeHtml(result.message || 'Error saving user.')}</p>`;
             }
         })
         .catch(() => {
@@ -4872,7 +4889,7 @@ function saveUser() {
                 closeUserModal();
                 fetchAndDisplayUsers();
             } else {
-                responseEl.innerHTML = `<p style="color:red;">${result.message || 'Error creating user.'}</p>`;
+                responseEl.innerHTML = `<p style="color:red;">${escapeHtml(result.message || 'Error creating user.')}</p>`;
             }
         })
         .catch(() => {
@@ -5064,8 +5081,8 @@ function displayCallingProcessTable(processes, statusFilter) {
         ? `<tr><td colspan="4" class="no-data">None</td></tr>`
         : filteredProcesses.map(process => `
             <tr>
-                <td>${process.member_name}</td>
-                <td>${process.calling_name}</td>
+                <td>${escapeHtml(process.member_name)}</td>
+                <td>${escapeHtml(process.calling_name)}</td>
                 <td>${createProgressIndicator(process)}</td>
                 <td>
                     <div class="process-actions">
@@ -5136,18 +5153,18 @@ function createReleaseProgressIndicator(release) {
                 const formatted   = stepDate ? formatDate(stepDate) : '';
                 const stepClass   = isCompleted ? 'completed' : 'pending clickable-step';
                 const clickAttrs  = !isCompleted
-                    ? `data-release-id="${release.id}" data-step="${step}" title="Click to mark as ${stepLabels[index]}"`
+                    ? `data-release-id="${escapeHtml(release.id)}" data-step="${escapeHtml(step)}" title="Click to mark as ${stepLabels[index]}"`
                     : '';
                 return `
                     <div class="progress-step ${stepClass}" ${clickAttrs}>
                         <div class="step-icon">${isCompleted ? '✓' : '○'}</div>
                         <div class="step-label">${stepLabels[index]}</div>
                         ${formatted ? `<div class="step-date editable-release-date"
-                                           data-release-id="${release.id}"
-                                           data-step="${step}"
-                                           data-current-date="${stepDate}"
+                                           data-release-id="${escapeHtml(release.id)}"
+                                           data-step="${escapeHtml(step)}"
+                                           data-current-date="${escapeHtml(stepDate)}"
                                            data-step-label="${stepLabels[index]}"
-                                           title="Click to edit date">${formatted}</div>` : ''}
+                                           title="Click to edit date">${escapeHtml(formatted)}</div>` : ''}
                     </div>
                 `;
             }).join('<div class="step-connector"></div>')}
@@ -5169,12 +5186,12 @@ function fetchAndDisplayReleases() {
             }
             tbody.innerHTML = data.map(row => `
                 <tr>
-                    <td>${row.member_name}</td>
-                    <td>${row.calling_name}</td>
+                    <td>${escapeHtml(row.member_name)}</td>
+                    <td>${escapeHtml(row.calling_name)}</td>
                     <td>${createReleaseProgressIndicator(row)}</td>
                     <td>
                         <div class="process-actions">
-                            <button class="action-btn remove-btn" onclick="removeReleaseProcess(${row.id})">Cancel</button>
+                            <button class="action-btn remove-btn" onclick="removeReleaseProcess(${Number(row.id)})">Cancel</button>
                         </div>
                     </td>
                 </tr>
@@ -5334,11 +5351,11 @@ function displayRecentCallingChanges(data) {
         
         tableHTML += `
             <tr>
-                <td>${change.member_name}</td>
-                <td>${change.calling_name}</td>
-                <td>${change.organization}</td>
-                <td><span class="change-type ${changeTypeClass}">${change.change_type}</span></td>
-                <td>${changeDate}</td>
+                <td>${escapeHtml(change.member_name)}</td>
+                <td>${escapeHtml(change.calling_name)}</td>
+                <td>${escapeHtml(change.organization)}</td>
+                <td><span class="change-type ${escapeHtml(changeTypeClass)}">${escapeHtml(change.change_type)}</span></td>
+                <td>${escapeHtml(changeDate)}</td>
             </tr>
         `;
     });
@@ -5376,7 +5393,7 @@ function displayStatDetails(data, statType) {
         tableHTML += '<tr>';
         const values = getDetailTableValues(item, statType);
         values.forEach(value => {
-            tableHTML += `<td>${value}</td>`;
+            tableHTML += `<td>${escapeHtml(value)}</td>`;
         });
         tableHTML += '</tr>';
     });
@@ -5629,7 +5646,7 @@ function createStatusBadgeHTML(status) {
     };
     
     const label = statusLabels[status] || status;
-    return `<span class="status-badge status-${status}">${label}</span>`;
+    return `<span class="status-badge status-${escapeHtml(status)}">${escapeHtml(label)}</span>`;
 }
 
 // Function to populate the Callings dropdown
@@ -5809,8 +5826,8 @@ function fetchMemberDetails(memberId) {
             const display = document.getElementById('member-details-display');
             if (display) {
                 display.innerHTML = `
-                    <div style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">${member.first_name} ${member.last_name}</div>
-                    <div style="color: #555;">DOB: ${dob}</div>
+                    <div style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">${escapeHtml(member.first_name)} ${escapeHtml(member.last_name)}</div>
+                    <div style="color: #555;">DOB: ${escapeHtml(dob)}</div>
                 `;
             }
         })
@@ -6038,7 +6055,7 @@ async function loadLastUpdateInfo() {
             
             lastUpdateElement.className = `last-update-info ${cssClass}`;
             lastUpdateElement.innerHTML = `
-                📅 <strong>Last Update:</strong> ${update.formatted_date} (${update.time_since})${changesText}
+                📅 <strong>Last Update:</strong> ${escapeHtml(update.formatted_date)} (${escapeHtml(update.time_since)})${changesText}
             `;
         } else {
             lastUpdateElement.className = 'last-update-info no-update';
@@ -6129,7 +6146,7 @@ async function processPDFClientSide(file) {
         displayReconciliationResults(reconciliationData);
         
     } catch (error) {
-        document.getElementById('upload-status').innerHTML = '<span style="color: red;">❌ Failed to process PDF: ' + error.message + '</span>';
+        document.getElementById('upload-status').innerHTML = '<span style="color: red;">❌ Failed to process PDF: ' + escapeHtml(error.message) + '</span>';
         document.getElementById('progress-fill').style.width = '0%';
         document.getElementById('progress-text').textContent = 'Error';
     }
@@ -6287,35 +6304,35 @@ function displayReconciliationResults(data) {
             <div class="changes-category">
                 <h4 style="cursor: pointer;" onclick="toggleDebugInfo()">🔍 Debug Info - Click to view</h4>
                 <div id="debug-info" style="display: none;">
-                    <p><strong>Extraction Method:</strong> ${data.debug.extraction_method || 'Unknown'}</p>
-                    ${data.debug.extraction_error ? `<p><strong>Extraction Error:</strong> ${data.debug.extraction_error}</p>` : ''}
-                    ${data.debug.extracted_text_length ? `<p><strong>Text Extracted:</strong> ${data.debug.extracted_text_length} characters</p>` : ''}
-                    ${data.debug.total_lines ? `<p><strong>Total Lines:</strong> ${data.debug.total_lines}</p>` : ''}
-                    <p><strong>PDF Members Found:</strong> ${data.debug.pdf_members_found}</p>
-                    <p><strong>Current Members in DB:</strong> ${data.debug.current_members_count}</p>
+                    <p><strong>Extraction Method:</strong> ${escapeHtml(data.debug.extraction_method || 'Unknown')}</p>
+                    ${data.debug.extraction_error ? `<p><strong>Extraction Error:</strong> ${escapeHtml(data.debug.extraction_error)}</p>` : ''}
+                    ${data.debug.extracted_text_length ? `<p><strong>Text Extracted:</strong> ${escapeHtml(data.debug.extracted_text_length)} characters</p>` : ''}
+                    ${data.debug.total_lines ? `<p><strong>Total Lines:</strong> ${escapeHtml(data.debug.total_lines)}</p>` : ''}
+                    <p><strong>PDF Members Found:</strong> ${escapeHtml(data.debug.pdf_members_found)}</p>
+                    <p><strong>Current Members in DB:</strong> ${escapeHtml(data.debug.current_members_count)}</p>
                     
                     ${data.debug.text_sample ? `
                         <p><strong>Text Sample (first 500 chars):</strong></p>
-                        <pre style="background: #f5f5f5; padding: 10px; font-size: 12px; max-height: 100px; overflow-y: auto;">${data.debug.text_sample}</pre>
+                        <pre style="background: #f5f5f5; padding: 10px; font-size: 12px; max-height: 100px; overflow-y: auto;">${escapeHtml(data.debug.text_sample)}</pre>
                     ` : ''}
                     
                     ${data.debug.sample_lines ? `
                         <p><strong>Sample Lines from PDF:</strong></p>
                         <ul style="font-size: 12px; max-height: 100px; overflow-y: auto;">
-                            ${data.debug.sample_lines.map(line => `<li>${line || '(empty line)'}</li>`).join('')}
+                            ${data.debug.sample_lines.map(line => `<li>${escapeHtml(line || '(empty line)')}</li>`).join('')}
                         </ul>
                     ` : ''}
                     
                     <p><strong>Sample PDF Members:</strong></p>
                     <ul>
                         ${data.debug.pdf_sample.map(member => 
-                            `<li>${member.last_name}, ${member.first_name} (${member.birthdate})</li>`
+                            `<li>${escapeHtml(member.last_name)}, ${escapeHtml(member.first_name)} (${escapeHtml(member.birthdate)})</li>`
                         ).join('')}
                     </ul>
                     <p><strong>Sample Current Members:</strong></p>
                     <ul>
                         ${data.debug.current_sample.map(member => 
-                            `<li>${member.last_name}, ${member.first_name} (${member.birthdate})</li>`
+                            `<li>${escapeHtml(member.last_name)}, ${escapeHtml(member.first_name)} (${escapeHtml(member.birthdate)})</li>`
                         ).join('')}
                     </ul>
                 </div>
@@ -6330,7 +6347,7 @@ function displayReconciliationResults(data) {
                 <h4>New Members (${data.reconciliation.new_members.length})</h4>
                 <ul>`;
         data.reconciliation.new_members.forEach(member => {
-            changesHTML += `<li>${member.last_name}, ${member.first_name} (DOB: ${member.birthdate})</li>`;
+            changesHTML += `<li>${escapeHtml(member.last_name)}, ${escapeHtml(member.first_name)} (DOB: ${escapeHtml(member.birthdate)})</li>`;
         });
         changesHTML += '</ul></div>';
     }
@@ -6344,14 +6361,14 @@ function displayReconciliationResults(data) {
         data.reconciliation.updates.forEach(update => {
             const current = update.current;
             const changes = update.changes;
-            changesHTML += `<li>${current.last_name}, ${current.first_name} - `;
+            changesHTML += `<li>${escapeHtml(current.last_name)}, ${escapeHtml(current.first_name)} - `;
             
             const changeDescriptions = [];
             Object.keys(changes).forEach(field => {
                 const change = changes[field];
                 let fieldName = field.replace('_', ' ');
                 fieldName = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
-                changeDescriptions.push(`${fieldName}: ${change.old} → ${change.new}`);
+                changeDescriptions.push(`${fieldName}: ${escapeHtml(change.old)} → ${escapeHtml(change.new)}`);
             });
             
             changesHTML += changeDescriptions.join(', ');
@@ -6367,7 +6384,7 @@ function displayReconciliationResults(data) {
                 <h4>❌ Removed Members (${data.reconciliation.removed.length})</h4>
                 <ul>`;
         data.reconciliation.removed.forEach(member => {
-            changesHTML += `<li>${member.last_name}, ${member.first_name} (Not found in PDF - may have moved away)</li>`;
+            changesHTML += `<li>${escapeHtml(member.last_name)}, ${escapeHtml(member.first_name)} (Not found in PDF - may have moved away)</li>`;
         });
         changesHTML += '</ul></div>';
     }
@@ -6380,7 +6397,7 @@ function displayReconciliationResults(data) {
                 <ul id="no-changes-list" style="display: none;">`;
         data.reconciliation.no_changes.forEach(member => {
             const current = member.current;
-            changesHTML += `<li>${current.last_name}, ${current.first_name} (Confidence: ${Math.round(member.confidence * 100)}%)</li>`;
+            changesHTML += `<li>${escapeHtml(current.last_name)}, ${escapeHtml(current.first_name)} (Confidence: ${Math.round(member.confidence * 100)}%)</li>`;
         });
         changesHTML += '</ul></div>';
     }
@@ -6568,8 +6585,8 @@ function generateReviewContent() {
                         <label for="new_${index}"></label>
                     </div>
                     <div class="review-details">
-                        <strong>${member.last_name}, ${member.first_name}</strong>
-                        <span class="review-date">DOB: ${member.birthdate}</span>
+                        <strong>${escapeHtml(member.last_name)}, ${escapeHtml(member.first_name)}</strong>
+                        <span class="review-date">DOB: ${escapeHtml(member.birthdate)}</span>
                     </div>
                 </div>
             `;
@@ -6602,7 +6619,7 @@ function generateReviewContent() {
                         <label for="update_${index}"></label>
                     </div>
                     <div class="review-details">
-                        <strong>${current.last_name}, ${current.first_name}</strong>
+                        <strong>${escapeHtml(current.last_name)}, ${escapeHtml(current.first_name)}</strong>
                         <span class="review-confidence">Confidence: ${Math.round(update.confidence * 100)}%</span>
                         <div class="review-changes">
             `;
@@ -6611,7 +6628,7 @@ function generateReviewContent() {
                 const change = changes[field];
                 let fieldName = field.replace('_', ' ');
                 fieldName = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
-                html += `<div class="change-detail">${fieldName}: <span class="old-value">${change.old}</span> → <span class="new-value">${change.new}</span></div>`;
+                html += `<div class="change-detail">${fieldName}: <span class="old-value">${escapeHtml(change.old)}</span> → <span class="new-value">${escapeHtml(change.new)}</span></div>`;
             });
             
             html += `
@@ -6645,8 +6662,8 @@ function generateReviewContent() {
                         <label for="removed_${index}"></label>
                     </div>
                     <div class="review-details">
-                        <strong>${member.last_name}, ${member.first_name}</strong>
-                        <span class="review-date">DOB: ${member.birthdate}</span>
+                        <strong>${escapeHtml(member.last_name)}, ${escapeHtml(member.first_name)}</strong>
+                        <span class="review-date">DOB: ${escapeHtml(member.birthdate)}</span>
                         <div class="review-note">Not found in PDF - will be marked as "moved away"</div>
                     </div>
                 </div>
@@ -7062,9 +7079,9 @@ function updateHistoryTable() {
         callingHistoryEntries.forEach((entry, index) => {
             const row = document.createElement('tr');
             row.innerHTML = `
-                <td>${entry.callingName}</td>
-                <td>${entry.period || '—'}</td>
-                <td>${entry.notes || '—'}</td>
+                <td>${escapeHtml(entry.callingName)}</td>
+                <td>${escapeHtml(entry.period || '—')}</td>
+                <td>${escapeHtml(entry.notes || '—')}</td>
                 <td><button type="button" class="action-btn remove-btn" onclick="removeHistoryEntry(${index})">Remove</button></td>
             `;
             tbody.appendChild(row);
@@ -7434,7 +7451,7 @@ function openPendingReleasesModal(memberId, callingId, memberName, callingName, 
             const container = document.getElementById('pending-releases-member-callings-container');
             const active = data.filter(row => !row.date_released);
             if (!active.length) {
-                container.innerHTML = `<p>${memberName} has no current callings.</p>`;
+                container.innerHTML = `<p>${escapeHtml(memberName)} has no current callings.</p>`;
                 return;
             }
             let table = `<table><thead><tr>
@@ -7442,9 +7459,9 @@ function openPendingReleasesModal(memberId, callingId, memberName, callingName, 
             </tr></thead><tbody>`;
             active.forEach(row => {
                 table += `<tr>
-                    <td>${row.calling_name}</td>
-                    <td>${row.date_set_apart || '—'}</td>
-                    <td><input type="checkbox" class="pending-release-calling-checkbox" value="${row.id}" checked></td>
+                    <td>${escapeHtml(row.calling_name)}</td>
+                    <td>${escapeHtml(row.date_set_apart || '—')}</td>
+                    <td><input type="checkbox" class="pending-release-calling-checkbox" value="${escapeHtml(row.id)}" checked></td>
                 </tr>`;
             });
             table += '</tbody></table>';
@@ -7470,9 +7487,9 @@ function openPendingReleasesModal(memberId, callingId, memberName, callingName, 
             </tr></thead><tbody>`;
             active.forEach(row => {
                 table += `<tr>
-                    <td>${row.member_name}</td>
-                    <td>${row.date_set_apart || '—'}</td>
-                    <td><input type="checkbox" class="pending-release-member-checkbox" value="${row.id}" checked></td>
+                    <td>${escapeHtml(row.member_name)}</td>
+                    <td>${escapeHtml(row.date_set_apart || '—')}</td>
+                    <td><input type="checkbox" class="pending-release-member-checkbox" value="${escapeHtml(row.id)}" checked></td>
                 </tr>`;
             });
             table += '</tbody></table>';
@@ -7677,11 +7694,11 @@ function loadAddReleaseOnlyCallings(memberId) {
                                           : '<span style="color:#999;">Released</span>';
                 return `
                     <tr>
-                        <td>${c.calling_name}</td>
+                        <td>${escapeHtml(c.calling_name)}</td>
                         <td>${status}</td>
                         <td style="text-align:center;">
                             <input type="checkbox" class="add-release-only-checkbox"
-                                   value="${c.id}" ${checked}>
+                                   value="${escapeHtml(c.id)}" ${checked}>
                         </td>
                     </tr>
                 `;
@@ -7729,7 +7746,7 @@ function saveAddReleaseOnly() {
             fetchAndDisplayReleases();
         } else {
             document.getElementById('add-release-only-response').innerHTML =
-                `<p style="color:red;">${result.message || 'Error saving releases.'}</p>`;
+                `<p style="color:red;">${escapeHtml(result.message || 'Error saving releases.')}</p>`;
         }
     })
     .catch(() => {

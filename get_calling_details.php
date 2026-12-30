@@ -60,7 +60,7 @@ try {
 
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['error' => 'Server error: ' . $e->getMessage()]);
+    echo json_encode(['error' => 'Server error: ' . client_error_message($e)]);
     error_log("get_calling_details.php error: " . $e->getMessage());
 }
 ?>

@@ -38,7 +38,7 @@ if ($release_callings && count($release_callings) > 0) {
     // Prepare the statement once, outside the loop for efficiency
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        die("Error preparing statement: " . $conn->error);
+        die(client_db_error($conn->error));
     }
 
     $released_count = 0;

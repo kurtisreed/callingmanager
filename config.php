@@ -88,7 +88,9 @@ class Config {
 try {
     Config::load();
 } catch (Exception $e) {
-    // In production, you might want to log this error instead
-    die('Configuration Error: ' . $e->getMessage());
+    // Details go to the server log only; they can include file paths.
+    error_log('[config] ' . $e->getMessage());
+    http_response_code(500);
+    die('Configuration error. Please contact the site administrator.');
 }
 ?>

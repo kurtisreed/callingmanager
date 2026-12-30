@@ -8,8 +8,13 @@ Options -Indexes
 # index.php resolves the ward from the subdomain before serving the app.
 DirectoryIndex index.php index.html
 
-# Schema and migration files are applied by the app, never served.
-RedirectMatch 404 /schema(/|$)
+# Schema/migration files, docs and test fixtures are never served.
+RedirectMatch 404 /(schema|docs|test_data)(/|$)
+
+# Hide every dot-folder and dotfile (.git, .claude, .env, ...). FilesMatch
+# below only sees file names, so a file like .git/config would otherwise be
+# served. /.well-known/ stays reachable: AutoSSL uses it to renew certificates.
+RedirectMatch 404 "/\.(?!well-known/)"
 
 # Do not advertise the .env / config as a downloadable file, and hide dotfiles
 # (.env, .git, .htaccess, etc.) from the web entirely.
@@ -59,3 +64,23 @@ RedirectMatch 404 /schema(/|$)
         Deny from all
     </IfModule>
 </FilesMatch>
+
+# ---------------------------------------------------------------------------
+# Security headers on every response (the app page adds a
+# Content-Security-Policy from index.php).
+# ---------------------------------------------------------------------------
+<IfModule mod_headers.c>
+    # Don't let other sites show these pages inside a frame (clickjacking).
+    Header always set X-Frame-Options "DENY"
+    # Don't let browsers guess a different content type than the one sent.
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# index.html is normally served through index.php, which sends the CSP;
+# give it the same policy if it is requested directly.
+<Files "index.html">
+    <IfModule mod_headers.c>
+        Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        Header always set Referrer-Policy "same-origin"
+    </IfModule>
+</Files>

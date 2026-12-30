@@ -24,7 +24,8 @@ try {
     
     $rateLimiter = new RateLimiter($conn, $max_attempts, $window_minutes, $lockout_minutes);
 } catch (Exception $e) {
-    die('System error: ' . htmlspecialchars($e->getMessage()));
+    error_log('[admin_security] ' . $e->getMessage());
+    die('System error. Please try again later.');
 }
 
 // Handle AJAX requests

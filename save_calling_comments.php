@@ -22,7 +22,7 @@ if (isset($_POST['calling_id']) && isset($_POST['comments'])) {
     if ($stmt->execute()) {
         echo "Comments updated successfully.";
     } else {
-        echo "Error updating comments: " . $stmt->error;
+        echo client_db_error($stmt->error);
     }
 
     // Close the statement

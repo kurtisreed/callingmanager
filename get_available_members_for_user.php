@@ -39,7 +39,7 @@ try {
     echo json_encode($members);
 
 } catch (Exception $e) {
-    echo json_encode(['error' => true, 'message' => $e->getMessage()]);
+    echo json_encode(['error' => true, 'message' => client_error_message($e)]);
 }
 
 $conn->close();

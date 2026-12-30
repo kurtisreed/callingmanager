@@ -70,7 +70,7 @@ try {
     http_response_code(500);
     echo json_encode([
         'error' => true,
-        'message' => $e->getMessage()
+        'message' => client_error_message($e)
     ]);
 }
 

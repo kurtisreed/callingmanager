@@ -93,7 +93,7 @@ try {
     }
     
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => client_error_message($e)]);
 }
 
 $conn->close();

@@ -277,6 +277,32 @@ function persistActivityLog($log_entry) {
     $stmt->close();
 }
 
+/**
+ * The message to show the browser for a caught exception. The full message
+ * always goes to the server error log. Database errors are replaced with a
+ * generic message so table names, SQL and server details never reach the
+ * client; for the app's own exceptions, any database detail appended after
+ * ": " is dropped (e.g. "Failed to save order: <mysql error>").
+ */
+function client_error_message(Throwable $e) {
+    error_log('[' . basename($_SERVER['SCRIPT_NAME'] ?? 'app') . '] ' . get_class($e) . ': ' . $e->getMessage());
+    if ($e instanceof mysqli_sql_exception) {
+        return 'A database error occurred. Please try again.';
+    }
+    $message = $e->getMessage();
+    $cut = strpos($message, ': ');
+    return $cut === false ? $message : substr($message, 0, $cut);
+}
+
+/**
+ * Logs a database error on the server and returns a generic message for the
+ * client, for code that checks $conn->error / $stmt->error directly.
+ */
+function client_db_error($detail) {
+    error_log('[' . basename($_SERVER['SCRIPT_NAME'] ?? 'app') . '] DB error: ' . $detail);
+    return 'A database error occurred. Please try again.';
+}
+
 // Auto-execute authentication check for most files
 // Can be overridden by setting $skip_auto_auth = true before including this file
 if (!isset($skip_auto_auth) || !$skip_auto_auth) {

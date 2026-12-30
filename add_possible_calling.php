@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     $stmt = $conn->prepare($sql);
     if ($stmt === false) {
-        echo "Error preparing statement: " . $conn->error;
+        echo client_db_error($conn->error);
         exit;
     }
 
@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         echo "Member added to possible callings successfully.";
     } else {
-        echo "Error adding member: " . $stmt->error;
+        echo client_db_error($stmt->error);
     }
 
     $stmt->close();

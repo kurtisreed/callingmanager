@@ -96,7 +96,7 @@ try {
     
     echo json_encode([
         'error' => true,
-        'message' => $e->getMessage()
+        'message' => client_error_message($e)
     ]);
 }
 
@@ -126,11 +126,11 @@ function addNewMember($conn, $member) {
         if ($stmt->execute()) {
             return ['success' => true, 'member_id' => $conn->insert_id];
         } else {
-            return ['success' => false, 'error' => $stmt->error];
+            return ['success' => false, 'error' => client_db_error($stmt->error)];
         }
 
     } catch (Exception $e) {
-        return ['success' => false, 'error' => $e->getMessage()];
+        return ['success' => false, 'error' => client_error_message($e)];
     }
 }
 
@@ -174,11 +174,11 @@ function updateMember($conn, $update) {
         if ($stmt->execute()) {
             return ['success' => true, 'affected_rows' => $stmt->affected_rows];
         } else {
-            return ['success' => false, 'error' => $stmt->error];
+            return ['success' => false, 'error' => client_db_error($stmt->error)];
         }
         
     } catch (Exception $e) {
-        return ['success' => false, 'error' => $e->getMessage()];
+        return ['success' => false, 'error' => client_error_message($e)];
     }
 }
 
@@ -195,11 +195,11 @@ function markMemberAsRemoved($conn, $member) {
         if ($stmt->execute()) {
             return ['success' => true, 'affected_rows' => $stmt->affected_rows];
         } else {
-            return ['success' => false, 'error' => $stmt->error];
+            return ['success' => false, 'error' => client_db_error($stmt->error)];
         }
         
     } catch (Exception $e) {
-        return ['success' => false, 'error' => $e->getMessage()];
+        return ['success' => false, 'error' => client_error_message($e)];
     }
 }
 

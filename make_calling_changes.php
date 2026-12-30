@@ -254,7 +254,7 @@ try {
 } catch (Exception $e) {
     // Rollback transaction on error
     $conn->rollback();
-    echo "Error making changes: " . $e->getMessage();
+    echo "Error making changes: " . client_error_message($e);
 }
 
 $conn->close();

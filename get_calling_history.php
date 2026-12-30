@@ -76,7 +76,7 @@ try {
     echo json_encode($history);
 
 } catch (Exception $e) {
-    echo json_encode(['error' => $e->getMessage()]);
+    echo json_encode(['error' => client_error_message($e)]);
 } finally {
     $conn->close();
 }

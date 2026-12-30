@@ -59,7 +59,7 @@ if ($stmt->execute()) {
 
     echo "Candidate status updated to dismissed.";
 } else {
-    echo "Error updating status: " . $conn->error;
+    echo client_db_error($conn->error);
 }
 
 // Close connections

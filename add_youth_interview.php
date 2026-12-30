@@ -46,6 +46,22 @@ if (!in_array($conductedBy, $validRoles, true)) {
     exit;
 }
 
+// Who may record an interview as conducted by whom. The bishop can record any
+// interview (e.g. entering one for a counselor); counselors only counselor
+// interviews; anyone else only "Other". Stops a leader logging an interview
+// that appears to have been conducted by the bishop.
+$allowedConductedBy = [
+    'bishop'    => $validRoles,
+    'counselor' => ['first_counselor', 'second_counselor'],
+];
+$currentRole = $_SESSION['role'] ?? '';
+$allowedForRole = $allowedConductedBy[$currentRole] ?? ['other'];
+if (!in_array($conductedBy, $allowedForRole, true)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Your role cannot record an interview as conducted by that person']);
+    exit;
+}
+
 if (!$interviewDate || !DateTime::createFromFormat('Y-m-d', $interviewDate)) {
     echo json_encode(['success' => false, 'message' => 'Invalid date']);
     exit;
@@ -76,7 +92,7 @@ try {
     $stmt->close();
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => client_error_message($e)]);
 }
 
 $conn->close();
