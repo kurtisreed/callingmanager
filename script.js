@@ -6805,10 +6805,12 @@ async function applyFilteredChanges(filteredReconciliation) {
 
 // Shows which ward this is next to the app name (multi-ward hosting only)
 function showWardName(name) {
-    const el = document.getElementById('ward-name');
-    if (!el) return;
-    el.textContent = name || '';
-    el.hidden = !name;
+    ['ward-name', 'login-ward-name'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = name || '';
+        el.hidden = !name;
+    });
 }
 
 //script for handling authentication on app startup
@@ -6822,11 +6824,11 @@ document.addEventListener('DOMContentLoaded', function() {
     fetch('get_session_status.php')
         .then(response => response.json())
         .then(data => {
+            showWardName(data.ward_name);
             if (data.authenticated) {
                 csrfToken = data.csrf_token || null;
                 currentUserRole = data.role || null;
                 currentUserDisplayName = data.display_name || null;
-                showWardName(data.ward_name);
 
                 appContent.style.display = 'block';
                 document.getElementById('auth-container').style.display = 'none';

@@ -8,8 +8,13 @@ require_once __DIR__ . '/auth_required.php';
 
 header('Content-Type: application/json');
 
+// The ward's name is shown on the login screen too. It isn't sensitive: the
+// subdomain already says which ward this is.
 if (!isAuthenticated()) {
-    echo json_encode(['authenticated' => false]);
+    echo json_encode([
+        'authenticated' => false,
+        'ward_name'     => current_tenant()['display_name'],
+    ]);
     exit;
 }
 

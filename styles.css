@@ -1662,6 +1662,23 @@ table td input[type="checkbox"] {
     color: #333;
 }
 
+/* Ward name under the title (multi-ward hosting only) */
+#auth-form h2:has(+ .login-ward-name:not([hidden])) {
+    margin-bottom: 4px;
+}
+
+.login-ward-name {
+    text-align: center;
+    margin: 0 0 20px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0c2238;
+}
+
+.login-ward-name[hidden] {
+    display: none;
+}
+
 #auth-form label {
     display: block;
     margin-bottom: 5px;
