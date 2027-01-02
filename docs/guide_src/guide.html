@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ward Manager User Guide</title>
+<!--
+  Source for docs/Ward_Manager_User_Guide.pdf.
+  Rebuild the PDF with:  python3 docs/guide_src/build.py
+  (needs PyMuPDF: pip install pymupdf). Screenshots live in img/ and use
+  the local sample ward with fictional members only; never real ward data.
+  Each <section class="chapter"> starts a new page in the PDF; an empty
+  <div class="pagebreak"></div> forces a page break inside a chapter.
+-->
+<style>
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1f2733; font-size: 10.5pt; line-height: 1.5; max-width: 7in; margin: 0.5in auto; }
+  h2 { font-size: 20pt; color: #14213a; border-bottom: 3px solid #14213a; padding-bottom: 6px; margin-top: 40px; }
+  h2 .num { color: #2f5d8a; margin-right: 8px; }
+  h3 { font-size: 13pt; color: #14213a; }
+  .lead { font-size: 11.5pt; color: #5b6676; }
+  .ui { font-weight: 600; background: #eef2f6; border: 1px solid #d5dde6; border-radius: 4px; padding: 0 5px; }
+  figure { margin: 12px 0 16px; text-align: center; }
+  figure img { width: 100%; border: 1px solid #dfe4ea; border-radius: 6px; }
+  figure.narrow img { width: 62%; } figure.phone img { width: 27%; }
+  figcaption { font-size: 9pt; color: #5b6676; }
+  .tip, .note, .warn { border-radius: 6px; padding: 9px 12px; margin: 10px 0 12px; font-size: 10pt; }
+  .tip { background: #eaf5ec; border-left: 4px solid #3f8f4f; }
+  .note { background: #eef3f9; border-left: 4px solid #2f5d8a; }
+  .warn { background: #fdf4e3; border-left: 4px solid #c98a12; }
+  b.l { display: block; font-size: 8.5pt; text-transform: uppercase; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  table.t th { background: #14213a; color: #fff; text-align: left; padding: 6px 8px; }
+  table.t td { border-bottom: 1px solid #dfe4ea; padding: 6px 8px; vertical-align: top; }
+  .yes { color: #2f7a3e; font-weight: 700; } .no { color: #b23b3b; font-weight: 700; }
+  .flow { display: flex; gap: 6px; } .flow div { flex: 1; background: #f3f6f9; border: 1px solid #dfe4ea; border-radius: 6px; padding: 7px; text-align: center; font-size: 8.8pt; } .flow div b { display: block; color: #14213a; }
+</style>
+</head>
+<body>
+
+<section class="chapter" id="c1">
+  <h2><span class="num">1</span>Welcome</h2>
+  <p class="lead">Ward Manager helps a bishopric keep track of who is serving where, move new callings through each step from approval to LCR, plan releases, and stay on top of youth interviews, all in one place that works on a computer or a phone.</p>
+
+  <h3>What you can do with it</h3>
+  <ul>
+    <li><b>See every calling at a glance</b> on a board grouped by organization, with vacancies, people being considered, callings in progress and pending releases marked.</li>
+    <li><b>Consider candidates</b> for a calling and keep private notes about it.</li>
+    <li><b>Track a calling through every step</b>: Approved, Leader Notified, Interviewed, Sustained, Set Apart and recorded in LCR.</li>
+    <li><b>Plan and track releases</b> alongside the new callings that cause them.</li>
+    <li><b>Keep youth interviews on schedule.</b> The app works out who is due each month and who should conduct each interview.</li>
+    <li><b>Keep the member list current</b> by uploading the Member List PDF from Leader and Clerk Resources (LCR), or by adding a member yourself.</li>
+    <li><b>Give access to your counselors and leaders</b>, each with the right level of access, and see what has been changed in the Activity Log.</li>
+  </ul>
+
+  <h3>Your ward has its own private site</h3>
+  <p>Each ward has its own web address (for example <b>yourward.yourdomain.org</b>) and its own separate database. Nobody in another ward can see your ward's members, callings or notes, and a sign-in for one ward doesn't work on another.</p>
+
+  <div class="tip"><b class="l">Tip</b>Bookmark your ward's address, or add it to your phone's home screen (see section 15), so you always land on the right ward.</div>
+</section>
+
+<section class="chapter" id="c2">
+  <h2><span class="num">2</span>Signing in and out</h2>
+  <p class="lead">Open your ward's address. The sign-in screen shows your ward's name, so you can confirm you are in the right place before typing your password.</p>
+  <figure class="narrow"><img src="img/01_login.jpg" alt=""><figcaption>The sign-in screen shows the ward's name under "Ward Manager".</figcaption></figure>
+
+  <ol class="steps">
+    <li>Enter the <b>username</b> and <b>password</b> your bishop (or the person who set up your ward) gave you.</li>
+    <li>Click <span class="ui">Submit</span>. You land on the Dashboard.</li>
+    <li>When you're finished, click <span class="ui">⏻ Logout</span> at the top right, especially on a shared computer.</li>
+  </ol>
+
+  <h3>Good to know</h3>
+  <ul>
+    <li><b>Refreshing the page keeps you signed in.</b> You don't need to sign in again after a reload.</li>
+    <li><b>You are signed out automatically after about an hour</b> (the default setting) for privacy. Just sign in again.</li>
+    <li><b>Too many wrong passwords locks sign-in for a while.</b> After 5 failed attempts within 15 minutes, sign-in from that device is blocked for 30 minutes. The message tells you how many attempts remain.</li>
+  </ul>
+
+  <h3>Change your password</h3>
+  <p>Open <span class="ui">Administration ▾</span> and choose <span class="ui">Change Password</span>. Enter your current password, then your new one twice (at least 8 characters), and click <span class="ui">Save</span>.</p>
+  <figure class="narrow"><img src="img/25_change_password.jpg" alt=""><figcaption>Change Password is available to every user from the Administration menu.</figcaption></figure>
+  <div class="tip"><b class="l">Tip</b>When you give someone a new account, ask them to change the starting password the first time they sign in.</div>
+</section>
+
+<section class="chapter" id="c3">
+  <h2><span class="num">3</span>Finding your way around</h2>
+  <p class="lead">The navigation bar at the top is the same on every page. Your ward's name appears under "Ward Manager" on the left.</p>
+
+  <table class="t">
+    <tr><th style="width:26%">Menu item</th><th>What it's for</th></tr>
+    <tr><td><b>Dashboard</b></td><td>Ward statistics, callings in progress, pending releases and the LCR member update.</td></tr>
+    <tr><td><b>Callings Overview</b></td><td>The board of every calling by organization, plus shared bishopric notes.</td></tr>
+    <tr><td><b>Youth</b></td><td>Youth interview schedule, interview history and youth class lists.</td></tr>
+    <tr><td><b>Administration ▾</b></td><td>Assign/Release Callings, Member Information, Calling Information, Users*, Activity Log* and Change Password.</td></tr>
+    <tr><td><b>⏻ Logout</b></td><td>Sign out.</td></tr>
+  </table>
+  <p style="font-size:9pt;color:#5b6676">* Users and Activity Log appear only for the Bishop role.</p>
+
+  <figure class="narrow"><img src="img/18_admin_menu.jpg" alt=""><figcaption>The Administration menu. Users and Activity Log are shown only to the Bishop.</figcaption></figure>
+
+  <h3>Common patterns</h3>
+  <ul>
+    <li><b>Search boxes</b> (members, callings) filter as you type. Click a name in the list that drops down to select it.</li>
+    <li><b>Pop-up windows</b> close with the red <span class="ui">✕ Close</span> button at the top right.</li>
+    <li><b>Dates</b> default to today. Change them before saving if something happened on another day.</li>
+    <li><b>Underlined names</b> (for example on the Youth tab) can be clicked to open more detail.</li>
+  </ul>
+</section>
+
+<section class="chapter" id="c4">
+  <h2><span class="num">4</span>The Dashboard</h2>
+  <p class="lead">The Dashboard is your home page. The left side has the <b>Calling Helper</b> statistics. The right side shows whatever you select, starting with <b>Callings in Progress</b>.</p>
+  <figure><img src="img/02_dashboard.jpg" alt=""><figcaption>The Dashboard: Calling Helper on the left, Callings in Progress on the right.</figcaption></figure>
+
+  <h3>Calling Helper</h3>
+  <p>Each line shows a count. <b>Click any line</b> to see the list behind the number on the right.</p>
+  <table class="t">
+    <tr><th style="width:38%">Statistic</th><th>What it lists</th></tr>
+    <tr><td>Callings in Progress</td><td>New callings moving through the approval steps, plus pending releases (section 5).</td></tr>
+    <tr><td>Callings under consideration</td><td>Callings that have names being considered, with how many candidates each has. Click a row to open its candidates.</td></tr>
+    <tr><td>Members with Callings</td><td>Everyone currently serving, with their callings and when they started.</td></tr>
+    <tr><td>Adults without Callings</td><td>Active adults who aren't serving: a good place to look for candidates.</td></tr>
+    <tr><td>Members with Stake Callings</td><td>Ward members serving in the stake.</td></tr>
+    <tr><td>Members with more than 1 calling</td><td>People who may be carrying too much.</td></tr>
+    <tr><td>Vacant Callings</td><td>Callings with nobody in them. Click a row to start considering candidates.</td></tr>
+    <tr><td>Missionaries</td><td>Full-time missionaries from the ward.</td></tr>
+    <tr><td>Members with Callings &gt;3 years</td><td>Long-serving members who may be ready for a change.</td></tr>
+    <tr><td>Recent Calling Changes</td><td>Recent assignments and releases.</td></tr>
+  </table>
+  <figure><img src="img/03_dashboard_stat.jpg" alt=""><figcaption>Clicking "Callings under consideration" lists each calling and how many candidates it has.</figcaption></figure>
+
+  <div class="tip"><b class="l">Tip</b>Before bishopric meeting, check <b>Vacant Callings</b>, <b>Adults without Callings</b> and <b>Members with Callings &gt;3 years</b> side by side. Together they make a ready-made agenda for calling discussions.</div>
+
+  <h3>Update Member List from LCR</h3>
+  <p>The box under Calling Helper shows when the member list was last updated. Click <span class="ui">Update now</span> to upload a fresh Member List PDF (section 11).</p>
+</section>
+
+<section class="chapter" id="c5">
+  <h2><span class="num">5</span>Filling a calling, start to finish</h2>
+  <p class="lead">This is the heart of Ward Manager. A calling normally moves through these stages:</p>
+  <div class="flow">
+    <div><b>Consider</b>Add names to a calling</div>
+    <div><b>Approve</b>Pick one; plan any releases</div>
+    <div><b>Track</b>Notified, Interviewed</div>
+    <div><b>Sustain</b>Finalize the assignment</div>
+    <div><b>Finish</b>Set Apart, LCR</div>
+  </div>
+
+  <h3>Step 1: Consider candidates</h3>
+  <ol class="steps">
+    <li>Go to <span class="ui">Callings Overview</span> and click the calling's name on the board. You can also click a row under <b>Vacant Callings</b> or <b>Callings under consideration</b> on the Dashboard.</li>
+    <li>In the pop-up, type in <b>Search by Name</b> and click a member to add them under <b>Candidates Considered</b>. Each candidate shows their current calling, so you can see what would need a release.</li>
+    <li>Use the <b>Additional Notes</b> box for anything the bishopric should remember about this calling.</li>
+    <li>Click <span class="ui">✕ Save and Close</span>. The notes are saved, and the calling gets a 👤 marker and its name turns <b>orange</b> on the board, showing it has people under consideration.</li>
+  </ol>
+  <figure><img src="img/07_calling_popup.jpg" alt=""><figcaption>The calling pop-up: current holder, candidates being considered, and notes.</figcaption></figure>
+  <ul>
+    <li>Click the red <b>x</b> next to a candidate to remove them. When the last candidate is removed, the calling is no longer marked as under consideration.</li>
+    <li>Click the green <b>✔</b> next to a candidate to <b>approve</b> them (step 2).</li>
+  </ul>
+
+  <h3>Step 2: Approve a calling</h3>
+  <p>Approve a candidate with the green <b>✔</b> in the calling pop-up. To approve someone directly without considering names first, click <span class="ui">+ Approve New Calling</span> on the Dashboard, search for the member and the calling, and click <span class="ui">Approve</span>.</p>
+  <figure><img src="img/04_approve_calling.jpg" alt=""><figcaption>+ Approve New Calling: pick a member and a calling.</figcaption></figure>
+
+  <h4>Plan Releases</h4>
+  <p>Right after approving, Ward Manager asks about releases. It lists the member's <b>current callings</b> and anyone <b>currently serving in the new calling</b>. Tick anyone who should be released, then click <span class="ui">Save Pending Releases</span>, or <span class="ui">Skip</span> if nobody is being released.</p>
+  <figure><img src="img/08_plan_releases.jpg" alt=""><figcaption>Plan Releases: tick the callings that end because of this new calling.</figcaption></figure>
+  <div class="note"><b class="l">Note</b>Saving pending releases doesn't release anyone yet. It adds them to the <b>Releases</b> list on the Dashboard so you can track those conversations too (section 6).</div>
+
+  <h3>Step 3: Track progress</h3>
+  <p>Approved callings appear under <b>Callings in Progress → Callings</b> on the Dashboard with six steps:</p>
+  <table class="t">
+    <tr><th>Approved</th><th>Leader Notified</th><th>Interviewed</th><th>Sustained</th><th>Set Apart</th><th>LCR</th></tr>
+    <tr><td>Bishopric approved the calling.</td><td>The organization leader knows.</td><td>The calling was extended and accepted.</td><td>Sustained in sacrament meeting.</td><td>The member was set apart.</td><td>Recorded in LCR.</td></tr>
+  </table>
+  <figure><img src="img/05_processes_releases.jpg" alt=""><figcaption>A dark check and date mark completed steps. Click a blue step to mark it done today.</figcaption></figure>
+  <ul>
+    <li><b>Mark a step done:</b> click the blue step name. Today's date is recorded.</li>
+    <li><b>Change a date:</b> click the date under a completed step, pick the right date and click <span class="ui">Save Date</span>.</li>
+    <li><b>Undo a step:</b> click its date, then <span class="ui">Revert Step</span>.</li>
+    <li><b>Stop the calling:</b> click <span class="ui">Cancel</span> at the end of the row, for example if the member declines.</li>
+  </ul>
+  <figure class="narrow"><img src="img/09_edit_step.jpg" alt=""><figcaption>Click a date to correct it, or revert the step.</figcaption></figure>
+
+  <h3>Step 4: Sustained: make it official</h3>
+  <p>Clicking <b>Sustained</b> opens <b>Finalize Calling Assignment</b>. It shows what will change: the member is assigned to the calling, and anyone you chose to release is released. Check the <b>Date of Change</b> and click <span class="ui">Finalize These Changes</span>. The board now shows the member in the calling.</p>
+  <figure><img src="img/09b_finalize.jpg" alt=""><figcaption>Finalize Calling Assignment puts the member in the calling on the board.</figcaption></figure>
+
+  <h3>Step 5: Set Apart and LCR</h3>
+  <p>Click <b>Set Apart</b> and then <b>LCR</b> as they happen. When all six steps have dates, the calling drops off the in-progress list automatically.</p>
+  <div class="tip"><b class="l">Tip</b>Use the LCR step as your reminder for the clerk: anything still showing a blue <b>LCR</b> hasn't been recorded in Church records yet.</div>
+</section>
+
+<section class="chapter" id="c6">
+  <h2><span class="num">6</span>Releases</h2>
+  <p class="lead">Releases have their own list under <b>Callings in Progress → Releases</b> on the Dashboard, with five steps: <b>Approved → Leader Notified → Interviewed → Announced → LCR</b>.</p>
+  <ul>
+    <li><b>Releases tied to a new calling</b> are added automatically when you save pending releases after an approval (section 5).</li>
+    <li><b>Releases on their own:</b> click <span class="ui">+ Add Release Only</span>, search for the member, tick the calling(s) to release and click <span class="ui">Save Releases</span>.</li>
+    <li>Click steps to mark them done, and click dates to correct them, exactly as for callings.</li>
+    <li>Click <span class="ui">Cancel</span> if a release is no longer planned.</li>
+  </ul>
+  <div class="note"><b class="l">Note</b>A pending release shows a 🚢 marker and the member's name in red on the Callings Overview board, so everyone can see who is about to be released.</div>
+  <div class="tip"><b class="l">Tip</b>If someone is simply moving or stepping away and nobody is replacing them yet, use <b>+ Add Release Only</b> so the release is still tracked through each step.</div>
+</section>
+
+<section class="chapter" id="c7">
+  <h2><span class="num">7</span>The Callings Overview board</h2>
+  <p class="lead">Every calling in the ward, grouped into boxes by organization. Each line shows who holds the calling and the date they started, or <i>(Vacant)</i>.</p>
+  <figure><img src="img/06_overview.jpg" alt=""><figcaption>The board with organization filters, the legend, bishopric notes and calling boxes.</figcaption></figure>
+
+  <h3>Filter by organization</h3>
+  <p>The colored buttons at the top (AP, Additional, Bishopric, EQ, Mission, Music, Primary, RS, Stake, SS, WoS, YW) show or hide each organization's boxes. <span class="ui">Clear All</span> hides everything so you can turn on just what you need. <span class="ui">Show All</span> brings everything back.</p>
+
+  <h3>Reading the board</h3>
+  <table class="t">
+    <tr><th style="width:30%">What you see</th><th>Meaning</th></tr>
+    <tr><td>👤 and an <span style="color:orange;font-weight:700">orange</span> calling name</td><td>Names are being considered for the calling.</td></tr>
+    <tr><td>⚙ next to a calling</td><td>A calling has been approved and is moving through the steps on the Dashboard.</td></tr>
+    <tr><td>🚢 and a <span style="color:red">red name</span></td><td>That member has a release planned.</td></tr>
+    <tr><td><i style="color:green">(Vacant)</i></td><td>Nobody holds the calling.</td></tr>
+  </table>
+  <p>Click any calling name to open its pop-up (section 5, step 1).</p>
+
+  <h3>Bishopric notes</h3>
+  <p>The <b>Callings</b> and <b>People</b> boxes above the board are a shared scratch pad for the bishopric. They <b>save automatically</b> as you type, and everyone with access sees the same notes.</p>
+  <div class="warn"><b class="l">Keep it appropriate</b>All users, including leaders, can see these notes. Keep anything sensitive out of them.</div>
+</section>
+
+<section class="chapter" id="c8">
+  <h2><span class="num">8</span>Assign and release callings directly</h2>
+  <p class="lead"><span class="ui">Administration ▾ → Assign/Release Callings</span> changes the board directly, without the step-by-step tracking. Use it to catch up on changes that already happened, fix mistakes, or enter callings when you first set up the ward.</p>
+  <figure><img src="img/19_assign_release.jpg" alt=""><figcaption>Choose a member and a calling; tick any releases; check the summary; finalize.</figcaption></figure>
+  <ol class="steps">
+    <li>Search for the <b>Member to Assign</b>. Their current callings appear under Current Information.</li>
+    <li>Search for the <b>Calling to Assign</b>. Whoever currently holds it appears too.</li>
+    <li>Tick <b>Release?</b> next to any calling that should end at the same time: one of the member's own, or the current holder's.</li>
+    <li>Read <b>Changes to be made</b>, the plain-English summary of what will happen.</li>
+    <li>Set the <b>Date of Change</b> and click <span class="ui">Finalize These Changes</span>.</li>
+  </ol>
+  <div class="tip"><b class="l">Tip</b>To <b>only release</b> someone, choose just the member, tick Release? on the calling, and finalize. No calling to assign is needed.</div>
+  <div class="tip"><b class="l">Tip: first-time setup</b>When your ward is new, use this page to enter everyone's current callings with their real start dates. The Dashboard's "&gt;3 years" and other statistics then become accurate right away.</div>
+</section>
+
+<section class="chapter" id="c9">
+  <h2><span class="num">9</span>Members and calling history</h2>
+  <p class="lead"><span class="ui">Administration ▾ → Member Information</span> shows everything about one member: date of birth, current callings, past callings and any callings they are being considered for. It is also where you add a member by hand.</p>
+  <figure><img src="img/20_member_info.jpg" alt=""><figcaption>Member details with current callings and calling history. The Actions section has + Add New Member and Add Calling History.</figcaption></figure>
+
+  <h3>Add a new member</h3>
+  <p>Most members come from the LCR member list (section 11). When someone needs to be in Ward Manager before they show up in LCR, for example a family that just moved in and whose records haven't transferred yet, add them yourself:</p>
+  <ol class="steps">
+    <li>Click <span class="ui">+ Add New Member</span> in the Actions section. You don't need to select a member first.</li>
+    <li>Enter the <b>first name</b>, <b>last name</b>, <b>gender</b> and <b>birthdate</b>. All four are required. Names can include hyphens, apostrophes, periods and accented letters (O'Brien, Smith-Jones, St. John, José).</li>
+    <li>Leave <b>Status</b> as Active unless something else applies, and add an optional <b>status note</b> (for example "Moved in from Rexburg in December").</li>
+    <li>Click <span class="ui">Save</span>. The new member is selected straight away, so you can add their calling history or start considering them for callings.</li>
+  </ol>
+  <figure><img src="img/27_add_member.jpg" alt=""><figcaption>The Add New Member form.</figcaption></figure>
+  <p>If something is wrong, the form stays open and tells you what to fix. You can't add two members with the same name and birthdate; Ward Manager tells you the member already exists.</p>
+  <div class="warn"><b class="l">Before your next LCR update</b>A member you added by hand who isn't yet on the LCR list shows under <b>Removed</b> when you next upload the Member List, and would be marked Moved. Use <b>Review Changes</b> and untick them. Once LCR lists them with the same name and birthdate, the import matches them to the member you added, so no duplicate is created.</div>
+
+  <h3>Add calling history</h3>
+  <p>Ward Manager keeps a record of callings served while using the app. To record callings from <b>before</b> that (or in another ward), select the member and click <span class="ui">Add Calling History</span>:</p>
+  <ol class="steps">
+    <li>Choose the calling, and optionally an approximate period (for example "2016–2019") and a note.</li>
+    <li>Click <span class="ui">Add to List</span>. Repeat for as many callings as you like.</li>
+    <li>Click <span class="ui">Save All History</span>.</li>
+  </ol>
+  <div class="tip"><b class="l">Tip</b>Calling history is very useful when considering candidates. It helps you avoid asking someone to serve in the same calling again, and shows experience you might not know about.</div>
+</section>
+
+<section class="chapter" id="c10">
+  <h2><span class="num">10</span>Calling Information: managing the calling list</h2>
+  <p class="lead"><span class="ui">Administration ▾ → Calling Information</span> lets you look up any calling, see who has held it, and add, edit or remove callings so the list matches your ward.</p>
+  <figure><img src="img/21_calling_info.jpg" alt=""><figcaption>Calling details with everyone who has held the calling.</figcaption></figure>
+  <ul>
+    <li><b>Look up a calling:</b> search by name. You'll see its organization, grouping (which box it appears in on the board), priority, current and past holders, and anyone being considered.</li>
+    <li><b>Edit:</b> click <span class="ui">Edit Calling</span> to rename it, or to move it to another organization or grouping.</li>
+    <li><b>Add:</b> click <span class="ui">+ Add New Calling</span>, enter the name, organization, grouping and priority, and save. It appears on the board in that grouping.</li>
+    <li><b>Remove:</b> click <span class="ui">Remove Calling</span> for callings your ward doesn't use.</li>
+  </ul>
+  <div class="tip"><b class="l">Tip: order on the board</b><b>Priority</b> controls where a calling sits inside its box. Lower numbers appear first, so give presidents 1, counselors 2 and 3, and so on.</div>
+  <div class="note"><b class="l">New wards</b>A new ward starts with a standard list of callings. Spend a few minutes removing ones you don't use and adding any local callings.</div>
+</section>
+
+<section class="chapter" id="c11">
+  <h2><span class="num">11</span>Keeping the member list current from LCR</h2>
+  <p class="lead">Update the member list whenever people move in or out. Ward Manager reads the <b>Member List PDF</b> from Leader and Clerk Resources and shows you exactly what will change before anything is saved.</p>
+
+  <h3>1. Download the Member List PDF from LCR</h3>
+  <p>In LCR go to <b>Membership → Member Directory → Print</b> and save the PDF. It can include an Age column or not; both work.</p>
+
+  <h3>2. Upload it</h3>
+  <p>On the Dashboard, click <span class="ui">Update now</span> under <b>Update Member List from LCR</b>, then <span class="ui">Choose PDF File</span>.</p>
+  <figure><img src="img/10_lcr_upload.jpg" alt=""><figcaption>Choose the PDF you downloaded from LCR.</figcaption></figure>
+  <div class="note"><b class="l">Privacy</b>The PDF is read <b>in your browser</b>. Only the names, genders and birthdates it contains are sent to Ward Manager; the PDF file itself is never uploaded.</div>
+
+  <h3>3. Check the results</h3>
+  <figure><img src="img/11_lcr_results.jpg" alt=""><figcaption>Reconciliation results: new members, updates, unchanged, and members no longer on the list.</figcaption></figure>
+  <table class="t">
+    <tr><th style="width:24%">Result</th><th>What happens when applied</th></tr>
+    <tr><td><b>New Members</b></td><td>Added to Ward Manager.</td></tr>
+    <tr><td><b>Updates</b></td><td>Existing members whose details changed (for example a corrected birthdate) are updated.</td></tr>
+    <tr><td><b>No Changes</b></td><td>Nothing to do.</td></tr>
+    <tr><td><b>Removed</b></td><td>Members not on the PDF are marked <b>Moved</b>, not deleted, so their calling history is kept.</td></tr>
+  </table>
+
+  <h3>4. Apply, or review first</h3>
+  <p><span class="ui">Apply All Changes</span> applies everything. <span class="ui">Review Changes</span> lets you tick or untick each change individually before clicking <span class="ui">Apply Selected Changes</span>.</p>
+  <figure><img src="img/12_lcr_review.jpg" alt=""><figcaption>Review Individual Changes: untick anything you don't want applied.</figcaption></figure>
+  <div class="tip"><b class="l">Tip</b>Always use <b>Review Changes</b> if the "Removed" count looks high, or if you have added members by hand who aren't on LCR yet (section 9). A PDF printed with a filter (for example, only one organization) would otherwise mark everyone else as moved.</div>
+  <div class="tip"><b class="l">Tip</b>Update monthly, or right after ward boundary changes or a wave of move-ins. The Dashboard shows the last update date in red once it is more than 30 days old.</div>
+</section>
+
+<section class="chapter" id="c12">
+  <h2><span class="num">12</span>Youth interviews</h2>
+  <p class="lead">The Youth tab keeps youth interviews on schedule. It works out who is due each month, who should conduct each interview, and which are already done.</p>
+
+  <h3>How the schedule works</h3>
+  <ul>
+    <li><b>Annual interview</b>: due in the youth's <b>birth month</b>, with the <b>Bishop</b>.</li>
+    <li><b>Semiannual interview</b>: due <b>six months after</b> the birth month. Youth turning <b>15 or younger</b> this year meet a <b>bishopric counselor</b>; youth <b>16 and older</b> meet the <b>Bishop</b>.</li>
+    <li>An interview counts as done when one of that type is logged during the month it's due.</li>
+  </ul>
+
+  <h3>Interviews due</h3>
+  <p>Under <b>Interviews</b>, choose <span class="ui">Due Last Month</span>, <span class="ui">Due This Month</span> or <span class="ui">Due Next Month</span>. Each youth shows the interview type, who it's assigned to, and whether it's <b>⚠ Needed</b> or <b>✅ Done</b>.</p>
+  <figure><img src="img/14_youth_due.jpg" alt=""><figcaption>Interviews due this month. Click Mark Done to log an interview.</figcaption></figure>
+  <p>Click <span class="ui">Mark Done</span> to log that interview. The form opens with the youth and interview type already filled in.</p>
+
+  <h3>Log an interview</h3>
+  <ol class="steps">
+    <li>Click <span class="ui">+ Log Interview</span> (or Mark Done, or the button in a youth's history).</li>
+    <li>Search for the youth if they aren't already filled in. The youth's <b>past interviews</b> appear right in the form for reference.</li>
+    <li>Choose the <b>Interview Type</b> (Annual, Semiannual, Calling, Temple Recommend or Other), the <b>Date</b>, and who it was <b>Conducted By</b>.</li>
+    <li>Add any <b>Notes</b> and click <span class="ui">Save</span>. The list you were viewing refreshes straight away.</li>
+  </ol>
+  <figure><img src="img/17_log_interview.jpg" alt=""><figcaption>Log Interview shows the youth's interview history above the form.</figcaption></figure>
+  <div class="note"><b class="l">Who can log what</b>The Bishop can log any interview, including one for a counselor. Counselors can log 1st or 2nd Counselor interviews. Leaders can only log interviews as "Other".</div>
+
+  <h3>Interview history</h3>
+  <p><span class="ui">History</span> lists every interview logged in the last three months. Click any underlined name to see that youth's <b>full</b> history, and log a new interview from there.</p>
+  <figure><img src="img/13_youth_history.jpg" alt=""><figcaption>Interview history for the last three months.</figcaption></figure>
+  <figure class="narrow"><img src="img/16_interview_history.jpg" alt=""><figcaption>One youth's full interview history.</figcaption></figure>
+
+  <h3>Who can see interview notes</h3>
+  <table class="t">
+    <tr><th>Role</th><th>Who conducted it</th><th>Bishop's notes</th><th>Counselors' notes</th></tr>
+    <tr><td><b>Bishop</b></td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td><b>Counselor</b></td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes (any counselor's)</td></tr>
+    <tr><td><b>Leader</b></td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+  </table>
+
+  <div class="pagebreak"></div>
+  <h3>Youth lists</h3>
+  <p>Under <b>Youth</b>, choose <span class="ui">All</span> or a class: Priests, Teachers, Deacons, Gatherers of Light, Messengers of Hope or Builders of Faith. Click a column heading to sort by it.</p>
+  <figure><img src="img/15_youth_all.jpg" alt=""><figcaption>All youth, sorted by birthdate. Click a heading to sort.</figcaption></figure>
+  <div class="tip"><b class="l">Tip</b>Check <b>Due Next Month</b> in the last week of each month and schedule those interviews early. Then check <b>Due Last Month</b> for any that slipped.</div>
+</section>
+
+<section class="chapter" id="c13">
+  <h2><span class="num">13</span>Users and roles</h2>
+  <p class="lead">Only the Bishop can manage users. Open <span class="ui">Administration ▾ → Users</span>.</p>
+  <figure><img src="img/22_users.jpg" alt=""><figcaption>The Users page: everyone who can sign in to your ward, with role, status and last login.</figcaption></figure>
+
+  <h3>Add a user</h3>
+  <ol class="steps">
+    <li>Click <span class="ui">+ Add User</span>.</li>
+    <li>Search for and select the <b>member</b>. Every account is linked to a real member of the ward. If they aren't in the member list yet, add them first (section 9).</li>
+    <li>Choose a <b>username</b> and <b>role</b>, and set a starting <b>password</b> (at least 8 characters).</li>
+    <li>Click <span class="ui">Save</span>, then give the person their username and password privately and ask them to change the password when they first sign in.</li>
+  </ol>
+  <figure><img src="img/23_add_user.jpg" alt=""><figcaption>Add User: link the account to a member and choose a role.</figcaption></figure>
+
+  <h3>Edit or disable a user</h3>
+  <ul>
+    <li><span class="ui">Edit</span>: change the role or linked member, or set a new password if someone forgets theirs.</li>
+    <li><span class="ui">Disable</span>: blocks sign-in straight away, for example when someone is released from the bishopric. Their history is kept, and <span class="ui">Enable</span> turns the account back on.</li>
+  </ul>
+
+  <h3>What each role can do</h3>
+  <table class="t">
+    <tr><th style="width:42%">Feature</th><th>Bishop</th><th>Counselor</th><th>Leader</th></tr>
+    <tr><td>Dashboard, Callings Overview, Youth lists</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Consider, approve, assign and release callings</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Add members, Member and Calling Information, LCR updates</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Log youth interviews</td><td class="yes">Any</td><td>As counselor</td><td>"Other" only</td></tr>
+    <tr><td>Read interview notes</td><td class="yes">All</td><td>Counselors' only</td><td class="no">None</td></tr>
+    <tr><td>Users page</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td>Activity Log</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+  </table>
+  <div class="warn"><b class="l">Give leader access thoughtfully</b>Leaders can change callings and the member list, just like counselors. Give accounts only to people who need to make changes, not to everyone who would like to look.</div>
+  <div class="tip"><b class="l">Tip</b>If a user shows "Not linked to a member yet", click <span class="ui">Edit</span> and link them. This is common for the first account in a new ward, which is created before the member list is imported.</div>
+</section>
+
+<section class="chapter" id="c14">
+  <h2><span class="num">14</span>The Activity Log</h2>
+  <p class="lead"><span class="ui">Administration ▾ → Activity Log</span> (Bishop only) records who did what and when: sign-ins, calling changes, interviews logged, member updates, user changes and more.</p>
+  <figure><img src="img/24_activity_log.jpg" alt=""><figcaption>The Activity Log with filters for user, action and date range.</figcaption></figure>
+  <ul>
+    <li><b>User</b>: show only one person's activity.</li>
+    <li><b>Action Contains</b>: filter by what was done. Try <i>add</i>, <i>update</i>, <i>release</i>, <i>interview</i>, <i>member</i> or <i>user</i>.</li>
+    <li><b>From / To</b>: limit the list to a date range.</li>
+    <li>Click <span class="ui">Filter</span> to apply and <span class="ui">Reset</span> to clear.</li>
+  </ul>
+  <div class="tip"><b class="l">Tip</b>If something on the board looks wrong ("who released Sister Snow?"), filter by the action and the week it happened. The log shows who made the change and exactly when.</div>
+</section>
+
+<section class="chapter" id="c15">
+  <h2><span class="num">15</span>Using Ward Manager on your phone</h2>
+  <p class="lead">Ward Manager works in your phone's web browser. On small screens the menu collapses, and tables such as the interview lists turn into easy-to-tap cards.</p>
+  <h3>Add it to your home screen</h3>
+  <ul>
+    <li><b>iPhone (Safari):</b> open your ward's address, tap the Share button, then <b>Add to Home Screen</b>.</li>
+    <li><b>Android (Chrome):</b> open your ward's address, tap the ⋮ menu, then <b>Add to Home screen</b>.</li>
+  </ul>
+  <p>It then opens like an app and goes straight to your ward.</p>
+  <div class="tip"><b class="l">Tip</b>Logging an interview straight after it happens, on your phone, is the easiest way to keep the schedule accurate.</div>
+  <div class="warn"><b class="l">Privacy</b>Sign out when you're done if others use your phone, and don't save your Ward Manager password in a shared browser.</div>
+  <figure class="phone"><img src="img/26_mobile.jpg" alt=""><figcaption>Interviews due, shown as cards on a phone.</figcaption></figure>
+</section>
+
+<section class="chapter" id="c16">
+  <h2><span class="num">16</span>Tips and tricks</h2>
+
+  <h3>Callings</h3>
+  <ul>
+    <li><b>Use the pipeline, not just the board.</b> Approving through the Dashboard steps means nothing falls through the cracks between "yes" in bishopric meeting and the record in LCR.</li>
+    <li><b>Look at a candidate's history first.</b> The calling pop-up shows each candidate's current calling; Member Information shows everything they've served in.</li>
+    <li><b>Keep notes on the calling, not in your head.</b> The Additional Notes box in each calling pop-up is a good place for "waiting to hear back" or "ask after the new year".</li>
+    <li><b>Scan the board for markers.</b> Orange names (👤) have candidates, ⚙ callings are in progress and 🚢 red names are about to be released.</li>
+    <li><b>Filter the board for auxiliary meetings.</b> Click <span class="ui">Clear All</span>, then just <span class="ui">Primary</span> (for example) to review one organization with its president.</li>
+    <li><b>Fix dates rather than re-doing steps.</b> If a step was marked on the wrong day, click its date and correct it.</li>
+  </ul>
+
+  <h3>Membership</h3>
+  <ul>
+    <li><b>Update from LCR regularly</b>, and always use Review Changes when the Removed count is surprising.</li>
+    <li><b>Add new move-ins right away</b> with + Add New Member so you can consider them for callings before their records arrive.</li>
+    <li><b>Moved members aren't deleted.</b> Their history is kept in case they move back.</li>
+    <li><b>Record calling history for new move-ins</b> when you meet them, so it's there the next time you consider callings.</li>
+  </ul>
+
+  <h3>Youth</h3>
+  <ul>
+    <li><b>Work a month ahead</b> with Due Next Month.</li>
+    <li><b>Counselors log their own interviews</b> as 1st or 2nd Counselor. The Bishop can see all notes; counselors see only counselor notes.</li>
+    <li><b>Use the Interview Type</b> for calling and temple recommend interviews too, so each youth's history is complete.</li>
+    <li>If a list doesn't show an interview you just logged somewhere else, <b>reload the page</b>.</li>
+  </ul>
+
+  <h3>Working as a bishopric</h3>
+  <ul>
+    <li><b>Give each counselor and the executive secretary their own account.</b> Never share a sign-in, so the Activity Log stays meaningful.</li>
+    <li><b>Put the shared Callings and People notes on screen</b> in bishopric meeting as your running agenda.</li>
+    <li><b>Disable accounts promptly</b> when someone is released from the bishopric.</li>
+  </ul>
+</section>
+
+<section class="chapter" id="c17">
+  <h2><span class="num">17</span>Troubleshooting and FAQ</h2>
+
+  <h4>"This ward isn't available"</h4>
+  <p>The address is wrong, or the ward has been switched off by the stake administrator. Check the address (each ward has its own), or contact whoever set up Ward Manager for your stake.</p>
+
+  <h4>My sign-in is locked</h4>
+  <p>After 5 wrong passwords, sign-in is blocked for 30 minutes on that device. Wait, or ask the Bishop to set a new password for you from the Users page.</p>
+
+  <h4>I forgot my password</h4>
+  <p>The Bishop can set a new one under <span class="ui">Users → Edit</span>. Change it to your own with <span class="ui">Change Password</span> after signing in. If the Bishop is locked out, contact whoever manages Ward Manager for your stake.</p>
+
+  <h4>I was signed out while working</h4>
+  <p>Sessions end after about an hour for privacy. Sign in again. Anything you had already saved is kept.</p>
+
+  <h4>"A member with this name and birthdate already exists"</h4>
+  <p>That person is already in Ward Manager. Search for them in Member Information; if their status is Moved, they may have moved back.</p>
+
+  <h4>The LCR import found no members, or the wrong people</h4>
+  <p>Make sure you used the <b>Member List</b> print from <b>Membership → Member Directory</b>, not another report, and that it wasn't filtered to one group. Rows must look like "Last, First Middle &nbsp; M/F &nbsp; [Age] &nbsp; DD Mon YYYY".</p>
+
+  <h4>A calling name is orange but nobody seems to be considered</h4>
+  <p>Open the calling's pop-up. If there are no candidates and no calling in progress, add and remove a candidate, or close the pop-up, to refresh its status.</p>
+
+  <h4>I can't see Users or Activity Log</h4>
+  <p>Those pages are for the Bishop role only. Ask the Bishop if you need something changed.</p>
+
+  <h4>I can't read an interview's notes</h4>
+  <p>Notes are private by design: counselors see only counselor notes, and leaders see none (section 12).</p>
+
+  <h4>Something changed and I don't know who did it</h4>
+  <p>The Bishop can check the <b>Activity Log</b>, filtered by the action and date.</p>
+
+  <div class="note" style="margin-top:18px"><b class="l">Need more help?</b>Contact whoever set up Ward Manager for your stake. Include your ward's address, what you were trying to do, and what you saw (a screenshot helps).</div>
+</section>
+
+</body>
+</html>
