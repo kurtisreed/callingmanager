@@ -18,6 +18,7 @@ class InputValidator {
     const EMAIL = 'email';
     const DATE = 'date';
     const ALPHA = 'alpha';
+    const NAME = 'name';
     const ALPHANUMERIC = 'alphanumeric';
     const PHONE = 'phone';
     const MIN_LENGTH = 'min_length';
@@ -143,6 +144,14 @@ class InputValidator {
                 }
                 break;
                 
+            case self::NAME:
+                // Letters (any language), spaces, hyphens, apostrophes and periods, e.g. O'Brien, Smith-Jones, St. John
+                if (!empty($value) && !preg_match('/^\p{L}[\p{L}\p{M}\s\'\x{2019}.\-]*$/u', trim($value))) {
+                    $this->addError($field, "Field '$field' may only contain letters, spaces, hyphens, apostrophes and periods");
+                    return false;
+                }
+                break;
+
             case self::ALPHANUMERIC:
                 if (!empty($value) && !ctype_alnum(str_replace([' ', '-', '_'], '', $value))) {
                     $this->addError($field, "Field '$field' must contain only letters, numbers, spaces, hyphens, and underscores");
@@ -280,6 +289,14 @@ class InputValidator {
             case 'alpha':
                 return preg_replace('/[^a-zA-Z\s]/', '', trim($data));
                 
+            case 'name':
+                // Trim and collapse runs of whitespace; validation has already limited the characters
+                return preg_replace('/\s+/u', ' ', trim($data));
+
+            case 'text':
+                // Stored as typed; output is escaped where it is displayed
+                return trim($data);
+
             case 'alphanumeric':
                 return preg_replace('/[^a-zA-Z0-9\s\-_]/', '', trim($data));
                 
@@ -349,14 +366,14 @@ class ValidationRules {
             'first_name' => [
                 InputValidator::REQUIRED,
                 InputValidator::STRING,
-                InputValidator::ALPHA,
+                InputValidator::NAME,
                 [InputValidator::MIN_LENGTH, 1],
                 [InputValidator::MAX_LENGTH, 50]
             ],
             'last_name' => [
                 InputValidator::REQUIRED,
                 InputValidator::STRING,
-                InputValidator::ALPHA,
+                InputValidator::NAME,
                 [InputValidator::MIN_LENGTH, 1],
                 [InputValidator::MAX_LENGTH, 50]
             ],

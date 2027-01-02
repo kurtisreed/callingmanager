@@ -72,6 +72,13 @@ class ClientValidator {
                 }
                 break;
                 
+            case 'name':
+                const nameRegex = /^\p{L}[\p{L}\p{M}\s'\u2019.\-]*$/u;
+                if (value && !nameRegex.test(value.trim())) {
+                    return `${this.formatFieldName(fieldName)} may only contain letters, spaces, hyphens, apostrophes and periods`;
+                }
+                break;
+
             case 'alphanumeric':
                 const alphanumericRegex = /^[a-zA-Z0-9\s\-_]*$/;
                 if (value && !alphanumericRegex.test(value)) {
@@ -329,12 +336,12 @@ const ValidationRules = {
     member: {
         first_name: [
             'required',
-            'alpha',
+            'name',
             { rule: 'maxLength', value: 50 }
         ],
         last_name: [
             'required',
-            'alpha',
+            'name',
             { rule: 'maxLength', value: 50 }
         ],
         gender: [

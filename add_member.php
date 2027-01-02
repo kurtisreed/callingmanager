@@ -24,12 +24,12 @@ try {
     
     // Define sanitization rules
     $sanitizeRules = [
-        'first_name' => 'alpha',
-        'last_name' => 'alpha',
+        'first_name' => 'name',
+        'last_name' => 'name',
         'gender' => 'string',
         'birthdate' => 'date',
         'status' => 'string',
-        'status_notes' => 'string'
+        'status_notes' => 'text'
     ];
     
     // Validate and sanitize

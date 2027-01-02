@@ -29,13 +29,15 @@ try {
     
     $members = [];
     while ($row = $result->fetch_assoc()) {
-        // Sanitize output data to prevent XSS
+        // Raw values: this is JSON, not HTML. OutputSanitizer::json() escapes < > ' " &
+        // as \u sequences, and the page escapes (or uses textContent) when displaying them.
+        // HTML-encoding here made names like O'Brien show as "O&apos;Brien".
         $members[] = [
             'member_id' => (int) $row['member_id'], // Ensure integer
-            'first_name' => OutputSanitizer::html($row['first_name']),
-            'last_name' => OutputSanitizer::html($row['last_name']),
-            'status' => OutputSanitizer::html($row['status'] ?? 'active'),
-            'status_notes' => OutputSanitizer::html($row['status_notes'] ?? '')
+            'first_name' => $row['first_name'],
+            'last_name' => $row['last_name'],
+            'status' => $row['status'] ?? 'active',
+            'status_notes' => $row['status_notes'] ?? ''
         ];
     }
     

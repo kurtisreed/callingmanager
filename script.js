@@ -2463,7 +2463,8 @@ function loadMembersForm() {
                         <h3>Actions</h3>
                     </div>
                     <div class="action-buttons">
-<button type="button" id="add-calling-history-btn" class="action-btn edit-btn" style="display: none;" onclick="openAddCallingHistoryModal()">Add Calling History</button>
+<button type="button" id="add-member-btn" class="action-btn save-btn" onclick="openAddMemberModal()">+ Add New Member</button>
+                        <button type="button" id="add-calling-history-btn" class="action-btn edit-btn" style="display: none;" onclick="openAddCallingHistoryModal()">Add Calling History</button>
                         <button type="button" id="save-btn" class="action-btn save-btn" style="display: none;">Save Changes</button>
                         <button type="button" id="cancel-btn" class="action-btn cancel-btn" style="display: none;">Cancel</button>
                     </div>
@@ -5877,33 +5878,57 @@ function enableAddNewMember() {
     document.getElementById('save-member-btn').style.display = 'inline-block';
 }
 
-// Function to save a new member
+// Function to save a new member (Member Information → + Add New Member)
 function saveNewMember() {
-    const firstName = document.getElementById('first-name-input').value;
-    const lastName = document.getElementById('last-name-input').value;
+    const firstName = document.getElementById('first-name-input').value.trim();
+    const lastName = document.getElementById('last-name-input').value.trim();
     const gender = document.getElementById('gender-input').value;
     const birthdate = document.getElementById('birthdate-input').value;
     const status = document.getElementById('status-input').value;
-    const statusNotes = document.getElementById('status-notes-input').value;
+    const statusNotes = document.getElementById('status-notes-input').value.trim();
 
     if (!firstName || !lastName || !gender || !birthdate) {
-        alert("Please fill in all required fields.");
+        alert("Please fill in first name, last name, gender and birthdate.");
         return;
     }
 
-    fetch('add_member.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `first_name=${encodeURIComponent(firstName)}&last_name=${encodeURIComponent(lastName)}&gender=${encodeURIComponent(gender)}&birthdate=${encodeURIComponent(birthdate)}&status=${encodeURIComponent(status)}&status_notes=${encodeURIComponent(statusNotes)}`
-    })
-    .then(response => response.text())
+    const saveBtn = document.getElementById('save-member-btn');
+    saveBtn.disabled = true;
+
+    const formData = new FormData();
+    formData.append('first_name', firstName);
+    formData.append('last_name', lastName);
+    formData.append('gender', gender);
+    formData.append('birthdate', birthdate);
+    formData.append('status', status);
+    formData.append('status_notes', statusNotes);
+
+    fetch('add_member.php', { method: 'POST', body: formData })
+    .then(response => response.json())
     .then(data => {
+        if (!data.success) {
+            const details = Array.isArray(data.details) ? data.details
+                : (data.details && typeof data.details === 'object') ? Object.values(data.details).flat()
+                : [];
+            alert('Could not add member:\n' + (details.length ? details.join('\n') : (data.message || data.error || 'Unknown error')));
+            return;
+        }
         closeAddMemberModal();
-        
-        // Optionally reload the dropdown list to include the new member
-        fetchMembers();
+        // Reload the member list, then select the new member so their details show
+        return fetch('get_members.php')
+            .then(r => r.json())
+            .then(members => {
+                allMembersData = members;
+                displayMembers(members);
+                const added = members.find(m => String(m.member_id) === String(data.member_id));
+                if (added) selectMemberFromDropdown(added.member_id, added);
+            });
     })
-    .catch(error => console.error('Error:', error));
+    .catch(error => {
+        console.error('Error adding member:', error);
+        alert('Error adding member. Please try again.');
+    })
+    .finally(() => { saveBtn.disabled = false; });
 }
 
 
@@ -5983,9 +6008,11 @@ function closeAddMemberModal() {
     document.getElementById('last-name-input').value = '';
     document.getElementById('gender-input').value = '';
     document.getElementById('birthdate-input').value = '';
+    document.getElementById('status-input').value = 'active';
+    document.getElementById('status-notes-input').value = '';
 }
 
-// Function to open the Add New Member modal
+// Function to open the Add New Calling modal
 function openAddCallingModal() {
     document.getElementById('add-calling-modal').style.display = 'block';
     document.getElementById('add-calling-overlay').style.display = 'block';
